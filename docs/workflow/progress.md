@@ -4,7 +4,7 @@ Status: Todo or Done (YYYY-MM-DD).
 
 | ID | Task | Status |
 |---|---|---|
-| T01 | Foundation and owner sign-in | Todo |
+| T01 | Foundation and owner sign-in | Done (2026-12-23) |
 | T02 | Design system and app shell | Todo |
 | T03 | Database schema and models | Todo |
 | T04 | Content status engine | Todo |
@@ -22,4 +22,6 @@ Status: Todo or Done (YYYY-MM-DD).
 
 ## Session notes
 
-None yet.
+- New routes go inside the `Authenticate` group in `src/routes/web.rs`. `tests/access.rs` fails on any other public route.
+- The only disk is private `local`, with no web address. Serve files through an authenticated route.
+- Tests need a valid `.env` and a PostgreSQL user that can create databases.

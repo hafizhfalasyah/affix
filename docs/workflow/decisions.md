@@ -12,3 +12,5 @@ An **Accepted** decision overrides `docs/spec/`. Agents may add rows as **Propos
 | D06 | Schedule in TikTok Studio, not through an API | The standard posting API cannot attach a product link | Accepted |
 | D07 | Plan each task and get approval before building | Cheaper to correct a plan than code | Accepted |
 | D08 | `DESIGN.md` is the only visual source of truth | Prevents two design skills from pulling in different directions | Accepted |
+| D09 | No password reset. T14 adds an `owner:password` command | One local owner with console access | Accepted |
+| D10 | No "remember me" on sign-in | Not needed, and a long-lived cookie adds risk | Accepted |

@@ -8,9 +8,12 @@
 /.cursor/
 /.idea
 /.nova
+/.playwright-mcp/
+/.taste-skill/
 /.vite
 /.vscode
 /.zed
+/backup/
 /bootstrap/ssr
 /node_modules
 /public/build

@@ -1,0 +1,14 @@
+{
+    "The :attribute field is required.": ":Attribute wajib diisi.",
+    "The :attribute field must be a valid email address.": "Format :attribute tidak valid.",
+    "The :attribute field must be at least :min characters.": ":Attribute minimal :min karakter.",
+    "The :attribute field must not be greater than :max bytes.": ":Attribute terlalu panjang, maksimal :max byte.",
+    "The :attribute field must not be greater than :max characters.": ":Attribute maksimal :max karakter.",
+    "These credentials do not match our records.": "Email atau kata sandi salah.",
+    "Too many login attempts. Please try again in :seconds seconds.": {
+        "other": "Terlalu banyak percobaan masuk. Coba lagi dalam :seconds detik."
+    },
+    "email": "email",
+    "name": "nama",
+    "password": "kata sandi"
+}

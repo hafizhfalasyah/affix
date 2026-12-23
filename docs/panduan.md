@@ -59,11 +59,15 @@ Expand-Archive -Path "$HOME\Downloads\affix-kit.zip" -DestinationPath . -Force
 Test-Path Cargo.toml, .claude\skills\draft\SKILL.md, docs\tasks\T01-foundation.md, PRODUCT.md
 ```
 
-5. Ketik `notepad .env`, ubah dua baris ini, ganti `KATASANDI`, lalu simpan:
+5. Ketik `notepad .env`, ubah enam baris ini, ganti `KATASANDI`, lalu simpan:
 
 ```ini
+APP_NAME=AFFIX
+APP_DEBUG=false
 APP_URL=http://localhost:8000
+APP_LOCALE=id
 DATABASE_URL=postgres://postgres:KATASANDI@127.0.0.1/affix
+SESSION_ENCRYPT=true
 ```
 
 `CLAUDE.md` bawaan Laravel memang tertimpa. Versi paket ini tetap memuat aturan bawaannya lewat `AGENTS.md`.
