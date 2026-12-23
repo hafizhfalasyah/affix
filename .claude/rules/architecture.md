@@ -1,0 +1,61 @@
+---
+paths:
+  - "src/**"
+  - "resources/js/**"
+  - "database/**"
+  - "tests/**"
+---
+
+# Architecture and file structure
+
+Every file has one obvious home. If two locations seem right, follow this map. Changing the map needs an accepted decision.
+
+```text
+src/
+  ai/agents/            one file per agent
+  config/               typed config sections
+  console/              one file per command
+  domain/               business rules, no HTTP or external calls
+    content_status/     transitions, checks, errors
+    brief/              payload, validation
+    idea_score.rs
+    diagnosis.rs
+    profit.rs
+  http/handlers/        one file per resource
+  http/middleware/
+  jobs/                 one file per job
+  models/               model, relations, factory in one file
+  routes/
+  services/             one module per external system: tiktok/, telegram.rs, media_storage.rs
+resources/js/
+  pages/<Resource>/     Index.tsx, Show.tsx, Create.tsx, Edit.tsx
+  components/ui/        generic primitives, no domain knowledge
+  components/<domain>/  shared by two or more pages of that domain
+  layouts/
+  lib/                  small pure helpers, one topic per file
+  types/                types shared across pages
+tests/                  one file per resource or domain rule
+database/migrations/  database/seeders/
+```
+
+## Dependency direction
+`routes → handlers → domain and services → models`. Domain never imports handlers or services. `components/ui` never imports domain components. Pages do not import other pages.
+
+## Naming
+| Item | Style | Example |
+|---|---|---|
+| Rust files, functions, tables, columns | snake_case | `idea_score.rs` |
+| Rust types, React components | PascalCase | `ContentStatus` |
+| Inertia page files and folders | PascalCase | `pages/Products/Index.tsx` |
+| Other frontend files | kebab-case | `status-badge.tsx` |
+| Docs | kebab-case | `owner-guide.md` |
+| Routes | kebab-case, plural nouns | `/trend-references` |
+
+Use one domain term everywhere, as spelled in `docs/spec/02-database.md`.
+
+## Placement
+- Create a folder or module only when its first real file exists.
+- Start in the page or handler file. Extract when a second caller exists or the file holds two responsibilities.
+- Split files near 300 lines when there is a natural seam. Do not split only to hit a number.
+- Handlers read input, authorize, call one operation, and respond. Rules belong in `domain/`.
+- No `utils`, `helpers`, `common`, `misc`, or `shared` buckets. No `_old`, `-new`, `v2`, or `copy` files.

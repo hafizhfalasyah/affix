@@ -1,0 +1,25 @@
+# Progress
+
+Status: Todo or Done (YYYY-MM-DD).
+
+| ID | Task | Status |
+|---|---|---|
+| T01 | Foundation and owner sign-in | Todo |
+| T02 | Design system and app shell | Todo |
+| T03 | Database schema and models | Todo |
+| T04 | Content status engine | Todo |
+| T05 | Products and material | Todo |
+| T06 | Text AI service | Todo |
+| T07 | References and ideas | Todo |
+| T08 | Manual brief | Todo |
+| T09 | Production, review, and schedule | Todo |
+| T10 | Send briefs to Telegram | Todo |
+| T11 | TikTok sign-in | Todo |
+| T12 | Metrics, commission, and costs | Todo |
+| T13 | Evaluation and Home | Todo |
+| T14 | Security and quality hardening | Todo |
+| T15 | Backup and one-click start | Todo |
+
+## Session notes
+
+None yet.

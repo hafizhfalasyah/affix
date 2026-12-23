@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "summary": {
+    "goal": "Meyakinkan calon pembeli bahwa kaos hitam ini layak dicek lewat tiga tes nyata",
+    "audience": "Pria 18–30 tahun yang mencari kaos harian terjangkau",
+    "key_message": "Lihat sendiri kerah, ketebalan, dan jatuhnya sebelum membeli",
+    "duration_sec": 25
+  },
+  "hooks": [
+    {"text": "Kaos hitam murah, kerahnya gampang melar?", "visual": "Dua tangan menarik kerah kaos ke samping, sangat dekat"},
+    {"text": "3 tes sebelum beli kaos hitam", "visual": "Kaos dilempar ke meja, tiga jari terangkat di depannya"},
+    {"text": "Jangan beli kaos hitam sebelum cek ini", "visual": "Kaos diangkat ke arah jendela, cahaya datang dari belakang"}
+  ],
+  "chosen_hook": 0,
+  "preparation": {
+    "items": ["Kaos hitam yang sudah disetrika", "Meja polos berwarna terang", "Cermin setinggi badan", "HP", "Tumpuan HP, misalnya tumpukan buku"],
+    "phone_setup": ["Rekam tegak 9:16", "1080p, 30 fps", "Bersihkan lensa", "Pakai kamera belakang"],
+    "location": "Dekat jendela pada siang hari. Cahaya datang dari samping, lampu kamar dimatikan",
+    "face_safety": ["Bingkai berhenti di bawah dagu", "Cek pantulan di cermin dan layar", "Tutupi wajah dengan HP saat memakai cermin"]
+  },
+  "scenes": [
+    {"no": 1, "start_sec": 0, "end_sec": 3, "shot": "Sangat dekat, kamera 20 cm dari kerah", "action": "Dua tangan menarik kerah ke samping satu kali, lalu lepas", "on_screen_text": "Kerahnya gampang melar?", "narration": "Kaos murah, kerahnya gampang melar nggak?", "tip": "Mulai rekam 2 detik sebelum menarik supaya awalnya bisa dipotong pas", "backup": "Gantung kaos, lalu tarik kerahnya dengan satu tangan"},
+    {"no": 2, "start_sec": 3, "end_sec": 8, "shot": "Dekat dari atas meja", "action": "Tarik kerah tiga kali, letakkan, lalu diam 1 detik", "on_screen_text": "Tes 1: ditarik 3 kali", "narration": "Aku tarik tiga kali. Lihat, bentuknya balik lagi atau nggak?", "tip": "Tampilkan hasil apa adanya, walaupun kerahnya berubah", "backup": "Rekam kerah sebelum dan sesudah ditarik dari sudut yang sama"},
+    {"no": 3, "start_sec": 8, "end_sec": 14, "shot": "Dekat, jendela di belakang kaos", "action": "Masukkan tangan ke dalam kaos, buka jari, geser perlahan", "on_screen_text": "Tes 2: tembus pandang?", "narration": "Sekarang tes ketebalan. Tanganku masuk ke dalam, lalu kena cahaya jendela.", "tip": "Kunci fokus dengan menekan lama gambar kaos di layar", "backup": "Letakkan kaos di atas kertas bertulisan tebal"},
+    {"no": 4, "start_sec": 14, "end_sec": 20, "shot": "Sedang, dari leher sampai pinggul", "action": "Hadap depan 2 detik, putar ke samping, tarik ujung kaos sekali", "on_screen_text": "Tes 3: jatuhnya di badan", "narration": "Ini ukuran L, tinggi 170. Jatuhnya di bahu dan perut seperti ini.", "tip": "Ganti ukuran dan tinggi dengan data asli Anda", "backup": "Gantung kaos di hanger dan ukur lebar dadanya dengan meteran"},
+    {"no": 5, "start_sec": 20, "end_sec": 25, "shot": "Dekat, kaos terlipat rapi di meja", "action": "Tangan merapikan lipatan, lalu menunjuk ke kiri bawah", "on_screen_text": "Cek ukuran di keranjang", "narration": "Cek ukuran dan warnanya di keranjang kuning. Cocokkan dulu sama size chart.", "tip": "Sisakan ruang kosong di bawah supaya teks tidak tertutup tombol TikTok", "backup": "Pakai foto size chart yang diperbesar perlahan selama 2 detik"}
+  ],
+  "editing_steps": [
+    "Buat proyek 9:16 di CapCut, lalu masukkan klip sesuai nomor adegan",
+    "Potong jeda di awal dan akhir setiap klip sampai durasinya sesuai tabel",
+    "Rekam narasi per adegan di tempat hening, lalu sejajarkan dengan gambarnya",
+    "Tambahkan teks layar di area tengah atas, maksimal dua baris",
+    "Tambahkan subtitle otomatis, lalu baca dan perbaiki salah ketik",
+    "Pakai potongan langsung antar-klip, tanpa transisi berlebihan",
+    "Pasang musik yang boleh dipakai untuk konten komersial, volumenya jauh di bawah narasi",
+    "Ekspor 1080p 30 fps, lalu tonton sekali tanpa suara dan sekali dengan suara"
+  ],
+  "publishing": {
+    "caption": "Tiga tes kaos hitam sebelum kamu checkout. Menurutmu lolos nggak?",
+    "hashtags": ["#kaospria", "#outfitpria", "#kaoshitam", "#racuntiktokshop"],
+    "suggested_slot": "Kamis 19.00 WIB",
+    "cart_product": "Kaos polos hitam",
+    "steps": [
+      "Buka TikTok Studio, lalu unggah video final",
+      "Tempel caption dan hashtag",
+      "Pilih Tambah tautan, Produk, lalu produk yang sesuai",
+      "Aktifkan label AI jika ada bagian buatan AI",
+      "Atur jadwal, periksa pratinjau, lalu simpan",
+      "Setelah tayang, tempel tautan videonya ke sistem"
+    ]
+  },
+  "claims_used": [
+    {"claim": "Tersedia ukuran L", "source": "facts.sizes"},
+    {"claim": "Tersedia warna hitam", "source": "facts.colors"}
+  ],
+  "warnings": ["Jangan menyebut bahan atau gramasi yang tidak tertulis di halaman produk"]
+}

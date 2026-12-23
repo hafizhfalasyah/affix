@@ -1,0 +1,14 @@
+# Decisions
+
+An **Accepted** decision overrides `docs/spec/`. Agents may add rows as **Proposed**. Only the owner accepts or rejects them.
+
+| ID | Decision | Reason | Status |
+|---|---|---|---|
+| D01 | PostgreSQL, not SQLite | Owner's choice and the framework default | Accepted |
+| D02 | Run locally without hosting | One user, no starting cost | Accepted |
+| D03 | Manual and AI modes. The first release enables manual only | Avoid spending before results are proven | Accepted |
+| D04 | Pin `laravel-rust` to `=0.5.0` | Beta software, minor versions may break APIs | Accepted |
+| D05 | Custom TikTok OAuth instead of `social::Driver` | The driver sends `client_id`. TikTok needs `client_key` and a hex PKCE challenge | Accepted |
+| D06 | Schedule in TikTok Studio, not through an API | The standard posting API cannot attach a product link | Accepted |
+| D07 | Plan each task and get approval before building | Cheaper to correct a plan than code | Accepted |
+| D08 | `DESIGN.md` is the only visual source of truth | Prevents two design skills from pulling in different directions | Accepted |

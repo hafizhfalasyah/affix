@@ -1,0 +1,216 @@
+# Panduan pemilik AFFIX
+
+Dokumen ini untuk Anda. Dokumen lain di proyek berbahasa Inggris karena dibaca agen. Laporan agen kepada Anda dan seluruh tampilan aplikasi tetap berbahasa Indonesia.
+
+## 1. Persiapan sekali saja
+
+### 1.1 Pasang program
+
+| Program | Sumber | Pilihan saat memasang |
+|---|---|---|
+| Rust | rustup.rs | Tekan 1 (bawaan). Jika ditawari Visual Studio Build Tools, terima |
+| Node.js LTS | nodejs.org | Bawaan |
+| Git | git-scm.com | Bawaan |
+| PostgreSQL | postgresql.org/download/windows | Kata sandi berisi huruf dan angka saja, port `5432` |
+
+Buka PowerShell baru, lalu pasang Laravel CLI:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"
+```
+
+Jika gagal di PowerShell 5.1:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass -Force
+iex ((New-Object Net.WebClient).DownloadString('https://laravel.com/install.ps1'))
+```
+
+Buka PowerShell baru lagi dan periksa. Baris terakhir harus diawali `Laravel CLI`:
+
+```powershell
+rustc --version; node --version; git --version; laravel --version
+```
+
+Jika yang muncul versi Herd atau Composer, buka **Edit the system environment variables → Environment Variables → Path → Edit**. Pindahkan `%USERPROFILE%\.laravel\bin` ke atas folder Herd atau Composer, lalu buka PowerShell baru.
+
+### 1.2 Buat proyek dan masukkan paket
+
+Seluruh isi `affix-kit.zip` harus ada di folder proyek, tetapi Anda tidak perlu menyalinnya satu per satu. Perintah `Expand-Archive` meletakkan semuanya di tempat yang benar.
+
+1. Unduh `affix-kit.zip` ke folder **Downloads**. Jangan diekstrak manual.
+2. Buka PowerShell, lalu buat proyeknya. Ganti `D:\Proyek` jika lokasinya berbeda:
+
+```powershell
+New-Item -ItemType Directory -Force D:\Proyek; cd D:\Proyek
+laravel new affix --rust
+cd affix
+```
+
+3. Masukkan paket ke dalam proyek:
+
+```powershell
+Expand-Archive -Path "$HOME\Downloads\affix-kit.zip" -DestinationPath . -Force
+```
+
+4. Periksa. Keempat hasilnya harus `True`:
+
+```powershell
+Test-Path Cargo.toml, .claude\skills\draft\SKILL.md, docs\tasks\T01-foundation.md, PRODUCT.md
+```
+
+5. Ketik `notepad .env`, ubah dua baris ini, ganti `KATASANDI`, lalu simpan:
+
+```ini
+APP_URL=http://localhost:8000
+DATABASE_URL=postgres://postgres:KATASANDI@127.0.0.1/affix
+```
+
+`CLAUDE.md` bawaan Laravel memang tertimpa. Versi paket ini tetap memuat aturan bawaannya lewat `AGENTS.md`.
+
+### 1.3 Buat repository GitHub
+
+1. Buka `github.com/new`.
+2. Isi **Repository name** dengan `affix`, lalu pilih **Private**.
+3. Jangan centang README, .gitignore, atau license. Klik **Create repository**.
+4. Jalankan perintah ini, ganti `USERNAME`:
+
+```powershell
+git init; git add -A; git commit -m "chore: initial project setup"; git branch -M main
+git remote add origin https://github.com/USERNAME/affix.git
+git push -u origin main
+```
+
+### 1.4 Periksa Claude Code
+
+```powershell
+claude update
+claude mcp list
+claude
+```
+
+Saat pertama kali dibuka, Claude Code menanyakan apakah Anda memercayai folder ini. Pilih **Yes**. Setelah itu, ketik `/skills`. Pastikan yang berikut tersedia:
+
+| Yang dicari | Sumber |
+|---|---|
+| `draft`, `build`, `style`, `check`, `save`, `fix` | Paket ini |
+| `impeccable` | pbakaus/impeccable |
+| `design-taste-frontend` | Leonxlnx/taste-skill |
+| `playwright` di hasil `claude mcp list` | Playwright MCP |
+
+Impeccable bisa mengirim telemetri anonim tentang arah desain yang dipilih. Untuk mematikannya, jalankan `npx impeccable telemetry off`.
+
+## 2. Alur setiap tugas
+
+| Langkah | Perintah | Yang Anda lakukan |
+|---|---|---|
+| 1. Rencana | `/draft T01` | Baca ringkasannya. Balas `setuju` atau minta perubahan |
+| 2. Bersihkan konteks | `/clear` | — |
+| 3. Bangun | `/build T01` | Lakukan uji manual dari laporan |
+| 4. Desain, khusus tugas UI | `/style T05` | Nilai tampilannya. Masuk sendiri jika browser meminta login |
+| 5. Tinjau | `/check T01` | Jika `PERBAIKI DULU`, ketik `Perbaiki semua temuan WAJIB, lalu jalankan pemeriksaan terkait.` |
+| 6. Simpan | `/save T01` | Setelah selesai, jalankan `git push` di PowerShell, lalu `/exit` |
+
+Jika ada bug di tengah jalan, ketik `/fix <gejala>`. Jika perbaikannya besar, ulangi `/check`.
+
+**Model otomatis:** rencana dan tinjauan memakai Opus 5.6 effort `high`, sedangkan penyimpanan memakai Sonnet 5.6 effort `low`. Model untuk membangun dan mendesain mengikuti perintah sesi di bagian 3.
+
+**Pembagian skill desain**
+
+| Alat | Tugasnya |
+|---|---|
+| impeccable | Merancang, mengaudit, dan memoles. Dipakai di setiap tugas UI |
+| design-taste-frontend | Mencari arah visual di T02 dan mengkritik layar utama. Tidak boleh mengganti `DESIGN.md` |
+| Playwright MCP | Membuka aplikasi sungguhan, menguji ukuran layar, keyboard, dan error |
+
+Anda tidak perlu memanggil ketiganya sendiri. `/style` yang mengaturnya.
+
+## 3. Urutan, model, dan effort
+
+Buka satu sesi baru untuk setiap tugas.
+
+| Tugas | Hasil | UI | Perintah sesi |
+|---|---|---|---|
+| T01 | Fondasi dan login pemilik | — | `claude --model claude-opus-5-6 --effort medium` |
+| T02 | Sistem desain dan kerangka aplikasi | Ya | `claude --model claude-opus-5-6 --effort high` |
+| T03 | Database dan model | — | `claude --model claude-sonnet-5-6 --effort medium` |
+| T04 | Mesin status | — | `claude --model claude-opus-5-6 --effort high` |
+| T05 | Produk dan bahan | Ya | `claude --model claude-sonnet-5-6 --effort medium` |
+| T06 | Layanan AI teks | Ya | `claude --model claude-opus-5-6 --effort medium` |
+| T07 | Riset dan ide | Ya | `claude --model claude-sonnet-5-6 --effort high` |
+| **T08** | **Brief manual. Sistem mulai bisa dipakai** | Ya | `claude --model claude-opus-5-6 --effort high` |
+| T09 | Produksi, review, dan jadwal | Ya | `claude --model claude-opus-5-6 --effort medium` |
+| T10 | Kirim ke Telegram | Ya | `claude --model claude-sonnet-5-6 --effort low` |
+| T11 | Login TikTok | Ya | `claude --model claude-opus-5-6 --effort high` |
+| T12 | Metrik, komisi, dan biaya | Ya | `claude --model claude-opus-5-6 --effort medium` |
+| T13 | Evaluasi dan beranda | Ya | `claude --model claude-sonnet-5-6 --effort high` |
+| T14 | Pengerasan keamanan dan kualitas | Ya | `claude --model claude-opus-5-6 --effort high` |
+| T15 | Backup dan sekali klik | — | `claude --model claude-sonnet-5-6 --effort medium` |
+
+Naikkan effort satu tingkat hanya jika tugas gagal dua kali. Hindari `max`.
+
+## 4. Kunci layanan, diisi saat dibutuhkan
+
+Tulis kunci hanya di `.env`. Jangan ditempel ke Claude Code.
+
+### Sebelum T06: Gemini
+1. Buka `aistudio.google.com`, lalu masuk dengan akun Google.
+2. Klik **Get API key**, lalu **Create API key**. Jangan aktifkan penagihan.
+3. Tambahkan ke `.env`:
+
+```ini
+AI_PROVIDER=gemini
+GEMINI_API_KEY=kunci-anda
+```
+
+### Sebelum T10: Telegram
+1. Di Telegram, cari **@BotFather** yang bercentang biru, lalu kirim `/newbot`.
+2. Isi nama `AFFIX`, lalu username bebas yang berakhiran `bot`.
+3. Salin tokennya ke `.env` sebagai `TELEGRAM_BOT_TOKEN=token-anda`.
+4. Buka bot Anda, klik **Start**, lalu kirim `halo`.
+
+### Sebelum T11: TikTok
+1. Buka `developers.tiktok.com`, masuk, klik ikon profil, lalu **Manage apps**.
+2. Klik **Connect an app** dan isi datanya dengan nama `AFFIX`.
+3. Ubah sakelar di samping nama aplikasi ke **Sandbox**, klik **Create Sandbox**, beri nama `local`, lalu **Confirm**.
+4. Tambahkan produk **Login Kit** dan **Display API**.
+5. Di Login Kit, pilih platform **Desktop** dan isi redirect URI persis: `http://localhost:8000/auth/tiktok/callback/`
+6. Pastikan scope `user.info.basic` dan `video.list` aktif, lalu klik **Apply changes**.
+7. Buka **Sandbox settings → Target users → Add account**, lalu masuk dengan akun affiliate Anda.
+8. Salin **Client key** dan **Client secret** milik sandbox ke `.env`:
+
+```ini
+TIKTOK_CLIENT_KEY=key-anda
+TIKTOK_CLIENT_SECRET=secret-anda
+TIKTOK_REDIRECT_URI=http://localhost:8000/auth/tiktok/callback/
+```
+
+Target user baru bisa butuh waktu sampai satu jam untuk muncul. Susunan menu TikTok juga bisa berubah.
+
+## 5. Peta dokumen
+
+| Berkas | Isi |
+|---|---|
+| `CLAUDE.md` | Aturan inti, selalu dibaca agen |
+| `.claude/rules/` | Struktur folder, kualitas kode, keamanan, dan desain. Dimuat sesuai berkas yang dikerjakan |
+| `.claude/skills/` | Enam perintah workflow |
+| `PRODUCT.md`, `DESIGN.md` | Arah produk dan sistem desain. `DESIGN.md` dibuat di T02 |
+| `docs/spec/` | Spesifikasi beku |
+| `docs/tasks/` | 15 tugas |
+| `docs/plans/` | Rencana sementara, dihapus saat tugas disimpan |
+| `docs/workflow/` | Progres dan keputusan |
+
+**Mengubah spec:** agen menulis usulan berstatus `Proposed` di `docs/workflow/decisions.md`. Ubah menjadi `Accepted` atau `Rejected`, lalu ketik `Lanjutkan sesuai decisions.md terbaru.`
+
+**Menambah fitur setelah T15:** buat `docs/tasks/T16-nama-fitur.md` dengan format yang sama, tambahkan barisnya ke `progress.md`, lalu jalankan alur yang sama.
+
+## 6. Jika tersangkut
+
+| Gejala | Tindakan |
+|---|---|
+| Sesi panjang dan mulai melenceng | `/clear`, lalu ulangi perintah terakhir dengan kode yang sama |
+| Rencana terasa rumit | Balas `Sederhanakan. Hapus yang tidak diminta tugas ini.` |
+| Tampilan terasa biasa saja | Sebutkan layar dan bagian yang mengganggu, lalu ulangi `/style` |
+| Port 8000 terpakai | Tutup terminal lama yang masih menjalankan aplikasi |
+| Database tidak tersambung | Tekan Win+R, ketik `services.msc`, lalu jalankan layanan PostgreSQL |
+| Kuota Gemini habis | Pakai mode salin-tempel |
