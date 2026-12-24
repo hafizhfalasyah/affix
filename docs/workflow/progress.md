@@ -6,7 +6,7 @@ Status: Todo or Done (YYYY-MM-DD).
 |---|---|---|
 | T01 | Foundation and owner sign-in | Done (2026-12-23) |
 | T02 | Design system and app shell | Done (2026-12-24) |
-| T03 | Database schema and models | Todo |
+| T03 | Database schema and models | Done (2026-12-24) |
 | T04 | Content status engine | Todo |
 | T05 | Products and material | Todo |
 | T06 | Text AI service | Todo |
@@ -27,3 +27,6 @@ Status: Todo or Done (YYYY-MM-DD).
 - Tests need a valid `.env` and a PostgreSQL user that can create databases.
 - Follow `DESIGN.md` for screens. A task that ships a screen adds its `href` in `screens` in `components/menu-toggle.tsx`.
 - Restart the running app after `npm run build`; it caches the asset manifest and otherwise shows a blank page.
+- PostgreSQL 18 reports `ON DELETE RESTRICT` with a code that `db::is_foreign_key_violation` does not know. Check for contents before deleting a product.
+- `laravel db:seed` works only with `APP_ENV=local`, and tests cannot run as `local`. Test `seeders::samples()` instead.
+- Tests cover the schema on an empty database. The owner still runs `laravel migrate` on the local one after each task that adds tables.

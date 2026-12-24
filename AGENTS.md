@@ -8,10 +8,11 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - `src/routes/` — Route definitions (`web.rs`).
 - `src/http/handlers/` — Request handlers organized by resource.
 - `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
-- `src/models/` — Database models and factories.
+- `src/models/` — Database models, their enums, and factories. `labels.rs` holds every Indonesian enum label.
 - `src/config/` — Application configuration structs.
 - `src/console/` — Console commands.
 - `database/migrations/` — Database migrations.
+- `database/seeders/` — Sample data for local use.
 - `lang/` — Indonesian translations of framework messages.
 - `resources/js/pages/` — Inertia React page components.
 - `.githooks/` — Git hooks, enabled with `git config core.hooksPath .githooks`.

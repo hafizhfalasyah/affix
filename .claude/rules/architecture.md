@@ -24,7 +24,7 @@ src/
   http/handlers/        one file per resource
   http/middleware/
   jobs/                 one file per job
-  models/               model, relations, factory in one file
+  models/               model, enums, relations, factory in one file; labels.rs for all enum labels
   routes/
   services/             one module per external system: tiktok/, telegram.rs, media_storage.rs
 resources/js/

@@ -18,3 +18,4 @@ An **Accepted** decision overrides `docs/spec/`. Agents may add rows as **Propos
 | D12 | One "Menu" toggle on every screen size instead of the side and bottom navigation named in T02 | The owner wants minimal chrome | Accepted |
 | D13 | After plan approval the agent finishes a task by itself, including commit and push. The owner tests by hand afterwards and reports problems with `/fix` | The owner wants every task completed without reminders | Accepted |
 | D14 | Push to `staging`, wait for CI, then push the same commit to `main`. Commits use `(type) summary` without a co-author. This replaces Conventional Commits | The owner's delivery rules in `.claude/rules/delivery.md` | Accepted |
+| D15 | The GitHub repository stays public | Owner's choice. Real data and secrets never enter it | Accepted |

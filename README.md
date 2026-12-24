@@ -4,6 +4,13 @@ Private, single-owner app that plans, briefs, and tracks faceless men's fashion 
 
 Built with Laravel for Rust, Inertia React, TypeScript, Tailwind, and PostgreSQL.
 
+## Status
+
+In development, one task at a time. See [`docs/workflow/progress.md`](docs/workflow/progress.md).
+
+- Works now: one owner account, email sign-in, the application shell, and Home.
+- In place without screens yet: the database schema and models for products, references, contents, briefs, media, metrics, costs, and evaluations.
+
 ## Setup
 
 Requires Rust, Node.js, PostgreSQL, and the `laravel` CLI. Pushing also needs the GitHub CLI (`gh`), signed in, to read CI results.
@@ -22,6 +29,22 @@ laravel dev
 ```
 
 Open `http://localhost:8000` and sign in.
+
+After pulling changes, run `laravel migrate` to add new tables.
+
+To try the app with sample data, run `laravel db:seed`. It adds 2 products, 3 references, and 4 ideas. It refuses to run outside `APP_ENV=local` or when a product already exists.
+
+## Structure
+
+| Path | Content |
+|---|---|
+| `src/` | Rust application: routes, handlers, middleware, models, configuration, console commands |
+| `database/migrations/`, `database/seeders/` | Schema and sample data |
+| `resources/` | React pages, components, styles, fonts, and images |
+| `lang/` | Indonesian validation and sign-in messages |
+| `tests/` | Feature, schema, and model tests |
+| `docs/` | Owner guide, specification, tasks, decisions |
+| `.claude/`, `.agents/`, `.githooks/` | Agent workflow, framework skills, and Git hooks |
 
 ## Checks
 

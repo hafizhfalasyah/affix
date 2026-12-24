@@ -30,6 +30,7 @@ Assets to protect: TikTok tokens, API keys, the owner account, sales figures, un
 
 ## Secrets and private data
 - Secrets come from `.env` through typed config. They never reach props, logs, errors, URLs shown to the owner, tests, or git.
+- The GitHub repository is public. Never commit the owner's real products, sales figures, account names, or media.
 - Store TikTok tokens as `Encrypted<String>` and exclude them from serialization.
 - Log identifiers and error categories, not payloads. Send external services only the fields they need.
 - Request the smallest OAuth scopes. Verify `state`, use PKCE, and allow each code once.

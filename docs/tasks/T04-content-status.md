@@ -9,6 +9,7 @@
 - Implement `transition` exactly as the transition table, in one transaction with a row lock and a log entry.
 - Add one typed error per failed requirement with an Indonesian message.
 - Add `available_actions(content)`, returning allowed actions and the reason others are locked.
+- `content_checks` has no model, because its key spans two columns. Use `db::table`.
 - Define required checks as constants. `ai_label` depends on `uses_ai_media`.
 - Until T08 supplies full validation, `briefed` requires an active brief for the same mode.
 

@@ -9,9 +9,10 @@
 - Implement diagnosis as pure functions, then the evaluation form with a suggested verdict and one lesson.
 - Feed recent lessons to `IdeaAgent` and `BriefAgent`.
 - Finish Home with one next step, in this order: paste a live link, due evaluation, review, production, brief, pick an idea, add a product.
+- Replace the status names typed into `pages/Home/Index.tsx` with `ContentStatus::label()` sent as props.
 - Suggest slots from the owner's data after 10 published videos.
 - Compare modes, formats, and hooks with the number of videos behind each result.
-- Add one video published 8 days ago with metrics to the local seeder.
+- Add one video published 8 days ago with metrics to `samples` in `database/seeders/mod.rs`.
 
 ## Done when
 - Every diagnosis branch and missing value is tested.

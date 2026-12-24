@@ -76,7 +76,7 @@ SESSION_ENCRYPT=true
 ### 1.3 Buat repository GitHub
 
 1. Buka `github.com/new`.
-2. Isi **Repository name** dengan `affix`, lalu pilih **Private**.
+2. Isi **Repository name** dengan `affix`, lalu pilih **Public** atau **Private**. Repository saat ini publik, jadi kode dan dokumennya bisa dibaca siapa saja. Data asli dan kunci layanan tidak pernah masuk ke sana.
 3. Jangan centang README, .gitignore, atau license. Klik **Create repository**.
 4. Jalankan perintah ini, ganti `USERNAME`:
 
@@ -124,6 +124,8 @@ Setelah rencana disetujui, `/build` menjalankan sisanya sendiri tanpa perlu diin
 1. Membangun fitur dan memperbarui semua dokumentasi yang terdampak, termasuk `README.md`.
 2. `/style` untuk tugas UI, lalu `/check`. Temuan `WAJIB` diperbaiki dan ditinjau ulang sampai `LAYAK DISIMPAN`.
 3. `/save`: pemeriksaan akhir, commit berformat `(jenis) ringkasan` tanpa co-author, push ke `staging`, menunggu CI lolos, lalu push ke `main`. Hasil di GitHub diperiksa setelah setiap push, dan konflik diselesaikan tanpa memaksa.
+
+Jika tugas menambah tabel, laporannya meminta Anda menjalankan `laravel migrate`. Untuk mencoba dengan data contoh, jalankan `laravel db:seed` selagi belum ada produk.
 
 `/fix` juga berakhir dengan `/save`. Jika sesi terputus, jalankan sendiri langkah yang belum selesai, misalnya `/check T01` atau `/save T01`.
 

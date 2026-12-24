@@ -1,7 +1,9 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{Faker, HasOne, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
+
+use crate::models::TiktokAccount;
 
 #[model]
 #[derive(Authenticatable)]
@@ -16,6 +18,9 @@ pub struct User {
     pub remember_token: Option<RememberToken>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+
+    #[has_one]
+    pub tiktok_account: HasOne<Option<TiktokAccount>>,
 }
 
 #[factory(User)]
