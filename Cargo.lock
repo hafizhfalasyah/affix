@@ -60,6 +60,7 @@ dependencies = [
  "mimalloc",
  "serde",
  "serde_json",
+ "thiserror",
 ]
 
 [[package]]

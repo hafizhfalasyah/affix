@@ -6,6 +6,7 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 
 - `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
 - `src/routes/` — Route definitions (`web.rs`).
+- `src/domain/` — Business rules, without HTTP or external calls. `content_status/` is the only writer of `contents.status`.
 - `src/http/handlers/` — Request handlers organized by resource.
 - `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
 - `src/models/` — Database models, their enums, and factories. `labels.rs` holds every Indonesian enum label.

@@ -7,7 +7,7 @@ Status: Todo or Done (YYYY-MM-DD).
 | T01 | Foundation and owner sign-in | Done (2026-12-23) |
 | T02 | Design system and app shell | Done (2026-12-24) |
 | T03 | Database schema and models | Done (2026-12-24) |
-| T04 | Content status engine | Todo |
+| T04 | Content status engine | Done (2026-12-24) |
 | T05 | Products and material | Todo |
 | T06 | Text AI service | Todo |
 | T07 | References and ideas | Todo |
@@ -30,3 +30,5 @@ Status: Todo or Done (YYYY-MM-DD).
 - PostgreSQL 18 reports `ON DELETE RESTRICT` with a code that `db::is_foreign_key_violation` does not know. Check for contents before deleting a product.
 - `laravel db:seed` works only with `APP_ENV=local`, and tests cannot run as `local`. Test `seeders::samples()` instead.
 - Tests cover the schema on an empty database. The owner still runs `laravel migrate` on the local one after each task that adds tables.
+- Change a status only with `domain::content_status::transition`. In a handler, `error.downcast_ref::<TransitionError>()` gives the message to show beside a field; `NotAllowed` is 409, the rest 422. Limit input length in the handler.
+- In tests, no connection ever commits, not even `outside_transaction()`. To test locks between connections, use `committing_app` in `tests/content_status.rs` and delete the rows afterwards.
