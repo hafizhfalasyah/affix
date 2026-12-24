@@ -16,7 +16,10 @@ Private, single-owner app that plans, briefs, and tracks faceless men's fashion 
 
 ## Workflow
 One task at a time, in order: `/draft` → owner approval → `/build` → `/style` (UI tasks) → `/check` → `/save`.
-Do not write application code without an approved plan, except through `/fix`.
+- Do not write application code without an approved plan, except through `/fix`.
+- Plan approval is the only stop. After it, `/build` runs the remaining steps by itself. `/fix` ends with `/save` too.
+- If the owner asks for a task in plain words, read and follow the same skill files in `.claude/skills/`.
+- Every change ends the same way, without being asked: update all affected documentation including `README.md`, commit as `(type) summary` without a co-author, push to `staging`, verify, push to `main`, verify. The procedure is `.claude/rules/delivery.md`.
 
 ## Non-negotiables
 - Security and data protection outrank speed, convenience, and looks.
@@ -27,7 +30,7 @@ Do not write application code without an approved plan, except through `/fix`.
 - Build the simplest thing that satisfies the task. Leave no dead code, file, folder, dependency, or config behind.
 - Stay inside the active task. Report unrelated findings in one line.
 
-Detailed rules load by path from `.claude/rules/`: architecture, code quality, security, frontend.
+Detailed rules live in `.claude/rules/`. `delivery.md` always loads. Architecture, code quality, security, and frontend load by path.
 
 ## Token discipline
 - Read only the files the task or plan names, plus the code you will change. Search first, then read the relevant range.

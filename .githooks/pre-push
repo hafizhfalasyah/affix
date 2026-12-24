@@ -1,0 +1,37 @@
+#!/bin/sh
+# Enforces "Push" in .claude/rules/delivery.md: staging first, then the same commit to main, never forced.
+
+remote=$1
+
+refuse() {
+    echo "pre-push: $1" >&2
+    exit 1
+}
+
+while read -r _ local_sha remote_ref remote_sha; do
+    case $remote_ref in
+        refs/heads/staging | refs/heads/main) ;;
+        *) continue ;;
+    esac
+
+    case $local_sha in
+        *[!0]*) ;;
+        *) refuse "$remote_ref must not be deleted." ;;
+    esac
+
+    case $remote_sha in
+        *[!0]*)
+            git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null ||
+                refuse "$remote_ref has commits you do not have. Fetch and integrate them first."
+            ;;
+    esac
+
+    if git log --format=%B "$local_sha" --not --remotes="$remote" | grep -Eiq '^[[:space:]]*co-authored-by:'; then
+        refuse 'a new commit names a co-author.'
+    fi
+
+    if [ "$remote_ref" = refs/heads/main ]; then
+        staging_sha=$(git ls-remote "$remote" refs/heads/staging | cut -f 1)
+        [ "$staging_sha" = "$local_sha" ] || refuse 'push this commit to staging first.'
+    fi
+done

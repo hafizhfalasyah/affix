@@ -9,8 +9,8 @@ effort: high
 
 Plan task **$ARGUMENTS**. Write only `docs/plans/$ARGUMENTS.md`.
 
-1. Read `docs/workflow/progress.md` and `docs/tasks/$ARGUMENTS-*.md`. Stop if a prerequisite is not Done.
-2. Read the spec sections, decisions, and framework skills the task names, then all four files in `.claude/rules/`.
+1. Do "Before starting" in `.claude/rules/delivery.md`. Then read `docs/workflow/progress.md` and `docs/tasks/$ARGUMENTS-*.md`. Stop if a prerequisite is not Done.
+2. Read the spec sections, decisions, and framework skills the task names, then the files in `.claude/rules/`.
 3. Inspect the existing code the task touches. Confirm every framework API you intend to use in the installed docs.
 4. Compare realistic approaches only where the choice matters. Pick the simplest one that meets the spec.
 5. Write the plan, at most 90 lines:
@@ -28,6 +28,7 @@ Status: Draft
 ## Tests               (behavior and failure cases)
 ## UI states           (UI tasks only: layout, states, keyboard, small screen)
 ## Cleanup             (what becomes obsolete and is deleted)
+## Documentation       (documents this change makes wrong, from the table in delivery.md)
 ## Open questions      (only choices the owner must make)
 ```
 

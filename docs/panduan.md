@@ -11,6 +11,7 @@ Dokumen ini untuk Anda. Dokumen lain di proyek berbahasa Inggris karena dibaca a
 | Rust | rustup.rs | Tekan 1 (bawaan). Jika ditawari Visual Studio Build Tools, terima |
 | Node.js LTS | nodejs.org | Bawaan |
 | Git | git-scm.com | Bawaan |
+| GitHub CLI | cli.github.com | Bawaan. Setelah terpasang, jalankan `gh auth login` |
 | PostgreSQL | postgresql.org/download/windows | Kata sandi berisi huruf dan angka saja, port `5432` |
 
 Buka PowerShell baru, lalu pasang Laravel CLI:
@@ -29,7 +30,7 @@ iex ((New-Object Net.WebClient).DownloadString('https://laravel.com/install.ps1'
 Buka PowerShell baru lagi dan periksa. Baris terakhir harus diawali `Laravel CLI`:
 
 ```powershell
-rustc --version; node --version; git --version; laravel --version
+rustc --version; node --version; git --version; gh --version; laravel --version
 ```
 
 Jika yang muncul versi Herd atau Composer, buka **Edit the system environment variables → Environment Variables → Path → Edit**. Pindahkan `%USERPROFILE%\.laravel\bin` ke atas folder Herd atau Composer, lalu buka PowerShell baru.
@@ -80,10 +81,14 @@ SESSION_ENCRYPT=true
 4. Jalankan perintah ini, ganti `USERNAME`:
 
 ```powershell
-git init; git add -A; git commit -m "chore: initial project setup"; git branch -M main
+git init; git config core.hooksPath .githooks
+git add -A; git commit -m "(chore) initial project setup"; git branch -M main
 git remote add origin https://github.com/USERNAME/affix.git
+git push origin main:staging
 git push -u origin main
 ```
+
+Branch `staging` selalu menerima perubahan lebih dulu, baru `main`. Hook di `.githooks/` menolak urutan sebaliknya.
 
 ### 1.4 Periksa Claude Code
 
@@ -110,14 +115,19 @@ Impeccable bisa mengirim telemetri anonim tentang arah desain yang dipilih. Untu
 |---|---|---|
 | 1. Rencana | `/draft T01` | Baca ringkasannya. Balas `setuju` atau minta perubahan |
 | 2. Bersihkan konteks | `/clear` | — |
-| 3. Bangun | `/build T01` | Lakukan uji manual dari laporan |
-| 4. Desain, khusus tugas UI | `/style T05` | Nilai tampilannya. Masuk sendiri jika browser meminta login |
-| 5. Tinjau | `/check T01` | Jika `PERBAIKI DULU`, ketik `Perbaiki semua temuan WAJIB, lalu jalankan pemeriksaan terkait.` |
-| 6. Simpan | `/save T01` | Setelah selesai, jalankan `git push` di PowerShell, lalu `/exit` |
+| 3. Bangun sampai selesai | `/build T01` | Setujui permintaan izin `git push`. Khusus tugas UI, masuk sendiri jika browser meminta login |
+| 4. Uji manual | — | Ikuti langkah dari laporan. Jika ada masalah, ketik `/fix <gejala>` |
+| 5. Tutup sesi | `/exit` | — |
 
-Jika ada bug di tengah jalan, ketik `/fix <gejala>`. Jika perbaikannya besar, ulangi `/check`.
+Setelah rencana disetujui, `/build` menjalankan sisanya sendiri tanpa perlu diingatkan:
 
-**Model otomatis:** rencana dan tinjauan memakai Opus 5.6 effort `high`, sedangkan penyimpanan memakai Sonnet 5.6 effort `low`. Model untuk membangun dan mendesain mengikuti perintah sesi di bagian 3.
+1. Membangun fitur dan memperbarui semua dokumentasi yang terdampak, termasuk `README.md`.
+2. `/style` untuk tugas UI, lalu `/check`. Temuan `WAJIB` diperbaiki dan ditinjau ulang sampai `LAYAK DISIMPAN`.
+3. `/save`: pemeriksaan akhir, commit berformat `(jenis) ringkasan` tanpa co-author, push ke `staging`, menunggu CI lolos, lalu push ke `main`. Hasil di GitHub diperiksa setelah setiap push, dan konflik diselesaikan tanpa memaksa.
+
+`/fix` juga berakhir dengan `/save`. Jika sesi terputus, jalankan sendiri langkah yang belum selesai, misalnya `/check T01` atau `/save T01`.
+
+**Model otomatis:** rencana dan tinjauan memakai Opus 5.6 effort `high`, sedangkan penyimpanan memakai Sonnet 5.6 effort `medium`. Model untuk membangun dan mendesain mengikuti perintah sesi di bagian 3.
 
 **Pembagian skill desain**
 
@@ -196,7 +206,8 @@ Target user baru bisa butuh waktu sampai satu jam untuk muncul. Susunan menu Tik
 | Berkas | Isi |
 |---|---|
 | `CLAUDE.md` | Aturan inti, selalu dibaca agen |
-| `.claude/rules/` | Struktur folder, kualitas kode, keamanan, dan desain. Dimuat sesuai berkas yang dikerjakan |
+| `.claude/rules/` | Struktur folder, kualitas kode, keamanan, dan desain, dimuat sesuai berkas yang dikerjakan. `delivery.md` (dokumentasi, commit, push) selalu dimuat |
+| `.githooks/` | Penjaga format commit, larangan co-author, dan urutan push |
 | `.claude/skills/` | Enam perintah workflow |
 | `PRODUCT.md`, `DESIGN.md` | Arah produk dan sistem desain. `DESIGN.md` dibuat di T02 |
 | `docs/spec/` | Spesifikasi beku |
@@ -217,4 +228,5 @@ Target user baru bisa butuh waktu sampai satu jam untuk muncul. Susunan menu Tik
 | Tampilan terasa biasa saja | Sebutkan layar dan bagian yang mengganggu, lalu ulangi `/style` |
 | Port 8000 terpakai | Tutup terminal lama yang masih menjalankan aplikasi |
 | Database tidak tersambung | Tekan Win+R, ketik `services.msc`, lalu jalankan layanan PostgreSQL |
+| Push ditolak hook | Baca alasannya di layar. Jangan pakai `--no-verify`. Ketik `/save <tugas>` agar agen menyelesaikannya |
 | Kuota Gemini habis | Pakai mode salin-tempel |

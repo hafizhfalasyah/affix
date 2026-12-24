@@ -14,6 +14,7 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - `database/migrations/` — Database migrations.
 - `lang/` — Indonesian translations of framework messages.
 - `resources/js/pages/` — Inertia React page components.
+- `.githooks/` — Git hooks, enabled with `git config core.hooksPath .githooks`.
 - `tests/` — Feature and direct component tests (`#[laravel::test]`).
 
 ## Commands
@@ -33,6 +34,10 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - Keep handlers lean and resource-oriented, using standard CRUD actions (`index`, `show`, `create`, `store`, `edit`, `update`, `destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler module rather than adding custom verb functions to an existing resource.
 - Write expressive, direct, idiomatic Rust. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
 - Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`app.get`, `app.post`, etc.) with subsystem fakes (`queue::fake`, `mail::fake`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
+
+## Finishing Work
+
+Every change ends with updated documentation, one commit, and a verified push to `staging` and then `main`. Read `.claude/rules/delivery.md` before you start and follow it when you finish. The hooks in `.githooks/` enforce the commit format, the ban on co-authors, and the push order.
 
 ## Skills
 

@@ -2,7 +2,6 @@
 name: style
 description: Verify and refine the screens of one UI task in a real browser using impeccable and Playwright MCP
 argument-hint: "[task ID, e.g. T05]"
-disable-model-invocation: true
 ---
 
 Refine the interface of task **$ARGUMENTS**. Keep behavior, scope, and factual copy unchanged.
@@ -21,4 +20,4 @@ Refine the interface of task **$ARGUMENTS**. Keep behavior, scope, and factual c
 
 If a skill or Playwright MCP is unavailable, say so, continue with what is available, and list what was not verified.
 
-Reply in Indonesian, at most 12 lines: screens checked, what improved, what remains, and anything the owner should judge by eye. End with `/check $ARGUMENTS`.
+Reply in Indonesian, at most 12 lines: screens checked, what improved, what remains, and anything the owner should judge by eye. If `/build` started this skill, continue with its next step. Otherwise end with `/check $ARGUMENTS`.
