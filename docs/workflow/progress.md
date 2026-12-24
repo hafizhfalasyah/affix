@@ -5,7 +5,7 @@ Status: Todo or Done (YYYY-MM-DD).
 | ID | Task | Status |
 |---|---|---|
 | T01 | Foundation and owner sign-in | Done (2026-12-23) |
-| T02 | Design system and app shell | Todo |
+| T02 | Design system and app shell | Done (2026-12-24) |
 | T03 | Database schema and models | Todo |
 | T04 | Content status engine | Todo |
 | T05 | Products and material | Todo |
@@ -25,3 +25,5 @@ Status: Todo or Done (YYYY-MM-DD).
 - New routes go inside the `Authenticate` group in `src/routes/web.rs`. `tests/access.rs` fails on any other public route.
 - The only disk is private `local`, with no web address. Serve files through an authenticated route.
 - Tests need a valid `.env` and a PostgreSQL user that can create databases.
+- Follow `DESIGN.md` for screens. A task that ships a screen adds its `href` in `screens` in `components/menu-toggle.tsx`.
+- Restart the running app after `npm run build`; it caches the asset manifest and otherwise shows a blank page.

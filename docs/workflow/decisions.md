@@ -14,3 +14,5 @@ An **Accepted** decision overrides `docs/spec/`. Agents may add rows as **Propos
 | D08 | `DESIGN.md` is the only visual source of truth | Prevents two design skills from pulling in different directions | Accepted |
 | D09 | No password reset. T14 adds an `owner:password` command | One local owner with console access | Accepted |
 | D10 | No "remember me" on sign-in | Not needed, and a long-lived cookie adds risk | Accepted |
+| D11 | Home and sign-in may exceed the 120–240 ms motion limit in `.claude/rules/frontend.md` | Both are cinematic by the owner's choice. Work screens keep the limit | Accepted |
+| D12 | One "Menu" toggle on every screen size instead of the side and bottom navigation named in T02 | The owner wants minimal chrome | Accepted |

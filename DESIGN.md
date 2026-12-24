@@ -1,0 +1,193 @@
+---
+name: AFFIX
+description: A quiet recording room where one vermilion frame is always the video in hand
+colors:
+  ground: "#dfe3e5"
+  sheet: "#f3f5f6"
+  ink: "#111417"
+  muted: "#434b51"
+  hair: "#b9c0c4"
+  mark: "#d6350f"
+  ground-dark: "#1b1e21"
+  sheet-dark: "#23272b"
+  ink-dark: "#eef1f3"
+  muted-dark: "#aab3b9"
+  hair-dark: "#434a50"
+  mark-dark: "#ff7a52"
+typography:
+  display:
+    fontFamily: "Mona Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(3rem, 7.1vw, 7.4rem)"
+    fontWeight: 640
+    lineHeight: 0.94
+    letterSpacing: "-0.045em"
+  headline:
+    fontSize: "clamp(2.3rem, 6vw, 6rem)"
+    fontWeight: 620
+    lineHeight: 0.96
+    letterSpacing: "-0.045em"
+  title:
+    fontSize: "clamp(2.4rem, 4.3vw, 4.4rem)"
+    fontWeight: 620
+    lineHeight: 0.98
+    letterSpacing: "-0.04em"
+  nav:
+    fontSize: "clamp(1.9rem, 3.7vw, 3.5rem)"
+    fontWeight: 620
+    lineHeight: 1.08
+    letterSpacing: "-0.04em"
+  wordmark:
+    fontSize: "1.25rem"
+    fontWeight: 780
+    lineHeight: 1
+  lead:
+    fontSize: "1.2rem"
+    lineHeight: 1.42
+  body:
+    fontSize: "1rem"
+    lineHeight: 1.5
+  small:
+    fontSize: "0.94rem"
+    lineHeight: 1.45
+rounded:
+  control: "6px"
+components:
+  button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.sheet}"
+    rounded: "{rounded.control}"
+    height: "3.5rem"
+  text-field:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    height: "3.5rem"
+---
+
+# Design System: AFFIX
+
+## Overview
+
+**Creative North Star: "Ruang Rekam"**
+
+A calm, lit room with one thing in it. The page is cool grey, the type is large and close-set, and blank 9:16 frames stand in for videos. One frame is vermilion: the video the owner is working on now. It travels through the eight statuses while the others wait in near-black.
+
+There are two motion levels. Home and sign-in are cinematic. Every other screen is a work screen: smooth scroll, a short page entrance, and small feedback only.
+
+**Key Characteristics:**
+- One family, one accent, one corner radius.
+- Large titles on open ground. No cards around them.
+- The theme follows the system. There is no switch.
+- Nothing specific appears before data exists: no product, count, or sample result.
+
+## Colors
+
+Tokens live in `resources/css/app.css` as `light-dark()` pairs. Use the token name; never write a `dark:` variant or a raw hex in a component.
+
+**The one exception** is the 3D frames. Light and gloss change a color on screen, so `components/frames/scene.ts` keeps its own values, matched to the tokens by eye:
+
+| Part | Light / dark | Role |
+|---|---|---|
+| Chosen frame | `#cf2f0a` in both | looks like `mark` once lit |
+| Other frames | `#14171a` / `#39414a` | near-black, lighter in dark mode so they stand out from `ground` |
+| Key light, rim light | `#ffffff`, `#dfe8ff` | neutral and slightly cool light |
+
+They do not follow `app.css`. When `mark` changes, change the chosen frame and `public/favicon.svg` in the same task, then capture the still images again (see Frames).
+
+### Primary
+- **Vermilion** (`mark`): the chosen video, the current page bar, and the error border and icon.
+
+### Neutral
+- **Room grey** (`ground`): the page.
+- **Sheet** (`sheet`): panels, fields, the solid bar, closing sections, and text on `ink`.
+- **Ink** (`ink`): text, primary buttons, focus rings.
+- **Muted** (`muted`): secondary text, unavailable screens, field borders.
+- **Hair** (`hair`): decorative dividers and panel edges only. It is too faint for a control border.
+
+### Contrast (light / dark)
+| Pair | Ratio | Needs |
+|---|---|---|
+| `ink` on `ground` | 14.3 / 14.8 | 4.5 |
+| `ink` on `sheet` | 16.9 / 13.3 | 4.5 |
+| `muted` on `ground` | 6.9 / 7.9 | 4.5 |
+| `muted` on `sheet` | 8.1 / 7.1 | 4.5 |
+| `mark` on `ground` | 3.7 / 6.5 | 3 |
+| `mark` on `sheet` | 4.4 / 5.8 | 3 |
+
+**The Vermilion Rule.** Vermilion marks a thing, never words. It fails 4.5:1 in light mode, so error text is `ink` beside a `mark` icon.
+
+## Typography
+
+**Font:** Mona Sans, one self-hosted variable file (weight 200-900, width 75-125%), licensed under the OFL text beside it. The root size is 106.25% (17 px), so every `rem` follows the reader's browser setting.
+
+### Hierarchy
+- **Display** (`text-display`, 640, width 108%): one opening line on a cinematic screen.
+- **Headline** (`text-headline`, 620, width 108%): a closing statement.
+- **Title** (`text-title`, 620, width 108%): the page title and stage names.
+- **Nav** (`text-nav`, 620, or 480 when unavailable): screen names in the menu.
+- **Lead** (`text-lead`): the sentence after a title, at most 44 characters wide.
+- **Body** (`text-base`) and **small** (`text-sm`): everything else.
+- **Wordmark** (`text-wordmark`, 780, width 125%): AFFIX only.
+
+`display` and `title` change size at 768 and 1024 px, and in `low:` windows. The frontmatter lists the laptop values.
+
+## Layout
+
+- Phone below 768 px, tablet to 1023 px, laptop from 1024 px. `viewports` in `resources/js/lib/motion.ts` mirrors these widths.
+- Page margins are `px-5` on phones and `px-10` from 768 px.
+- Laptop: text on the left, frames on the right. Below that: frames above, text under them.
+- Windows shorter than 480 px, such as a laptop at 200% zoom or a phone on its side, are `low:`. Home and sign-in then use smaller titles and put the frames on the right at any width. Below 576 px wide there is no room for both, so the frames are hidden.
+- On phones the bar sits at the bottom, 3.5rem (59.5 px) high, and the layout reserves space for it.
+- Everything works at 360 px and at 200% zoom without sideways scroll.
+
+## Elevation & Depth
+
+No shadows in the interface. Depth comes from `sheet` over `ground` and from the lit frames. An open menu dims the page with `ground` at 80%.
+
+## Shapes
+
+One radius, `rounded-control` (6 px), for buttons, fields, and panels. Sections are square and full width. The 9:16 frame is the only recurring figure, and the favicon borrows its color.
+
+## Components
+
+### Button (`components/ui/button.tsx`)
+`primary` is a 3.5rem ink block, one per screen. `plain` is semibold text, underlined on hover, at least 44 px high. Primary rises 2 px on hover. Disabled drops to 60% opacity, and the label says what is happening, such as "Memeriksa…".
+
+### Text field (`components/ui/text-field.tsx`)
+Label above, `muted` border, error below. An error adds a 2 px `mark` border, an icon, and announced text. Autofilled fields keep the same colors. Typed values stay, except passwords.
+
+### Page header (`components/ui/page-header.tsx`)
+A title and one lead sentence.
+
+### Shell (`layouts/app-layout.tsx`)
+Skip link, wordmark, "Menu", and "Akun", nothing more. The bar is clear on laptops until a section marked `data-solid-bar` enters the screen, then stays solid until it leaves again or the page changes. "Akun" opens a native popover with the owner's name and "Keluar".
+
+### Menu (`components/menu-toggle.tsx`)
+One toggle for all sizes. Click, tap, Enter, or a resting mouse opens it (90 ms in, 280 ms out). The panel arrives within 240 ms, because the menu also serves work screens. Escape, an outside click, or moving focus away closes it. Every screen of the app is listed. One without a page is muted text, not a link, and says "Belum tersedia" on its own row. When a task ships a screen, add its `href` in `screens`.
+
+### Frames (`components/frames/`)
+`scene.ts` holds the geometry, lights, and nine poses: the opening, then one per status. `frame-scene.tsx` loads it only when its canvas becomes visible, draws only when something moved, and shows a still image without WebGL. After a graphics reset it builds a new canvas. A page passes its own choreography. Its framing is set for a 16:9 laptop and a tall tablet; `minAspect` and `minHeight` move the camera back on smaller windows, so frames never sit behind text. Opening text fades only when it reaches the bar or the frames, never before it can be read. If the opening pose or a frame color changes, capture `resources/images/frames-{light,dark}.webp` again.
+
+### Motion
+- Import GSAP only from `lib/motion.ts`. Create animations inside `useGSAP` or a choreography so they are reverted on unmount.
+- Work screens: 120-240 ms with `ease-out`. Home and sign-in: up to 1.8 s with `expo.out` (decision D11).
+- Animate transform and opacity only. Text and background colors may change with a short transition of up to 200 ms.
+- Reduced motion removes smooth scroll and entrances, and poses change at once.
+
+### Icons
+Tabler, one import per icon: `@tabler/icons-react/icons/IconLogout`. The package root loads thousands of modules and slows the build.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** give each screen one vermilion thing.
+- **Do** say plainly when a screen or number is not available yet.
+- **Do** keep controls at least 44 px high with the 3 px `ink` focus ring.
+- **Do** keep text usable before any 3D arrives.
+
+### Don't:
+- **Don't** add a second accent, family, radius, or icon set.
+- **Don't** set text in `mark`.
+- **Don't** show a T-shirt or any product before the owner's data contains one.
+- **Don't** put frames, long entrances, or scroll scenes on work screens.
+- **Don't** wrap content in cards, or add shadows, gradients, or glow.

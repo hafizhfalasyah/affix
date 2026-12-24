@@ -1,5 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 
+import { PageHeader } from '@/components/ui/page-header';
+
 interface Props {
     error: {
         status: number;
@@ -16,15 +18,11 @@ export default function Error({ error }: Props) {
     const message = messages[error.status] ?? 'Terjadi kesalahan. Coba lagi sebentar lagi.';
 
     return (
-        <main className="mx-auto flex min-h-screen max-w-sm flex-col items-start justify-center gap-4 px-6 py-8">
+        <main className="flex min-h-svh flex-col items-start justify-center gap-6 px-5 py-8 md:px-10">
             <Head title={`Kesalahan ${error.status}`} />
 
-            <h1 className="text-2xl font-semibold">Kesalahan {error.status}</h1>
-            <p>{message}</p>
-            <Link
-                href="/"
-                className="flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
+            <PageHeader title={`Kesalahan ${error.status}`}>{message}</PageHeader>
+            <Link href="/" className="flex min-h-11 items-center font-semibold underline underline-offset-8">
                 Buka Beranda
             </Link>
         </main>

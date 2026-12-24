@@ -6,8 +6,132 @@
 @source not '../../storage';
 @source not '../../target';
 
+@font-face {
+    font-family: 'Mona Sans';
+    src: url('../fonts/mona-sans/mona-sans-latin.woff2') format('woff2');
+    font-weight: 200 900;
+    font-stretch: 75% 125%;
+    font-display: swap;
+}
+
+@theme {
+    --font-sans: 'Mona Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-*: initial;
+    --color-ground: light-dark(#dfe3e5, #1b1e21);
+    --color-sheet: light-dark(#f3f5f6, #23272b);
+    --color-ink: light-dark(#111417, #eef1f3);
+    --color-muted: light-dark(#434b51, #aab3b9);
+    --color-hair: light-dark(#b9c0c4, #434a50);
+    /* The 3D frames and the favicon repeat this color, so change them together. See Colors in DESIGN.md... */
+    --color-mark: light-dark(#d6350f, #ff7a52);
+
+    --radius-*: initial;
+    --radius-control: 6px;
+
+    --text-*: initial;
+    --text-sm: 0.94rem;
+    --text-sm--line-height: 1.45;
+    --text-base: 1rem;
+    --text-base--line-height: 1.5;
+    --text-lead: 1.2rem;
+    --text-lead--line-height: 1.42;
+    --text-wordmark: 1.25rem;
+    --text-wordmark--line-height: 1;
+    --text-nav: clamp(1.9rem, 3.7vw, 3.5rem);
+    --text-nav--line-height: 1.08;
+    --text-nav--letter-spacing: -0.04em;
+    --text-title: clamp(2.1rem, 4.3vw, 4.4rem);
+    --text-title--line-height: 0.98;
+    --text-title--letter-spacing: -0.04em;
+    --text-headline: clamp(2.3rem, 6vw, 6rem);
+    --text-headline--line-height: 0.96;
+    --text-headline--letter-spacing: -0.045em;
+    --text-display: clamp(2.2rem, 10.8vw, 2.7rem);
+    --text-display--line-height: 0.94;
+    --text-display--letter-spacing: -0.045em;
+
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Windows too short to stack frames above text, such as a laptop at 200% zoom or a phone on its side... */
+@custom-variant low (@media (height < 30rem));
+
+@layer theme {
+    @media (width >= 48rem) {
+        :root {
+            --text-title: 4rem;
+            --text-display: 5rem;
+        }
+    }
+
+    @media (width >= 64rem) {
+        :root {
+            --text-title: clamp(2.4rem, 4.3vw, 4.4rem);
+            --text-display: clamp(3rem, 7.1vw, 7.4rem);
+        }
+    }
+
+    @media (height < 30rem) {
+        :root {
+            --text-title: 2.4rem;
+            --text-display: clamp(2.2rem, 7.1vw, 3.6rem);
+        }
+    }
+}
+
 @layer base {
     :root {
         color-scheme: light dark;
+        font-size: 106.25%;
+    }
+
+    html {
+        background: var(--color-ground);
+        color: var(--color-ink);
+    }
+
+    body {
+        overflow-x: clip;
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    ::selection {
+        background: var(--color-ink);
+        color: var(--color-sheet);
+    }
+
+    /* Browsers ignore a background on autofilled fields, so an inset fill hides their own color... */
+    input:autofill {
+        box-shadow: inset 0 0 0 100px var(--color-sheet);
+        caret-color: var(--color-ink);
+        -webkit-text-fill-color: var(--color-ink);
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-ink);
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition: none !important;
+        }
     }
 }

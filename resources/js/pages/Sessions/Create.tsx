@@ -1,62 +1,72 @@
 import { Form, Head } from '@inertiajs/react';
 
-const inputClass =
-    'min-h-11 rounded border border-neutral-500 bg-transparent px-3 focus-visible:outline-2 focus-visible:outline-offset-2';
+import { FrameScene, FrameStill } from '@/components/frames/frame-scene';
+import type { FrameStage } from '@/components/frames/scene';
+import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
+import { TextField } from '@/components/ui/text-field';
+import { Wordmark } from '@/components/ui/wordmark';
+import { enterEase, gsap, prefersReducedMotion, type Viewport, viewports } from '@/lib/motion';
+
+function choreograph({ view, entrance }: FrameStage) {
+    gsap.matchMedia().add(viewports, ({ conditions }) => {
+        const { tablet } = conditions as Viewport;
+        const framing = tablet
+            ? { shiftX: 0.27, distance: 1.9, minAspect: 0 }
+            : { shiftX: 0.2, distance: 1, minAspect: 1.77 };
+        Object.assign(view, { x: 1.5, y: 0.35, z: 5.6, turn: -0.28, ...framing });
+    });
+
+    if (!prefersReducedMotion()) {
+        gsap.from(entrance, { z: 2.4, turn: -1.2, duration: 1.8, ease: enterEase });
+    }
+}
 
 export default function Create() {
     return (
-        <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6 py-8">
+        <main className="relative min-h-svh overflow-x-clip px-5 py-2 md:px-10 md:py-5">
             <Head title="Masuk" />
 
-            <h1 className="text-2xl font-semibold">Masuk ke AFFIX</h1>
+            <FrameScene
+                choreograph={choreograph}
+                className="absolute inset-0 hidden size-full md:block"
+                stillClassName="absolute inset-y-0 right-0 block w-1/2 pr-10"
+            />
 
-            <Form action="/sign-in" method="post" resetOnError={['password']} className="flex flex-col gap-4">
-                {({ errors, processing }) => (
-                    <>
-                        <div className="flex flex-col gap-1">
-                            <label htmlFor="email">Email</label>
-                            <input
+            <div className="relative flex min-h-11 items-center">
+                <Wordmark />
+            </div>
+            <FrameStill className="mx-auto mt-2 block h-[25svh] md:hidden low:absolute low:top-0 low:right-5 low:mt-0 low:h-svh low:w-2/5 max-[36rem]:low:hidden" />
+
+            <div className="relative flex flex-col gap-8 pt-6 pb-10 md:min-h-[calc(100svh-6rem)] md:w-[38vw] md:max-w-105 md:justify-center md:pt-0 low:gap-5 low:pt-2 min-[36rem]:low:w-[44vw]">
+                <PageHeader title="Masuk">Lanjutkan dari langkah terakhir Anda.</PageHeader>
+
+                <Form action="/sign-in" method="post" resetOnError={['password']} className="flex flex-col gap-5">
+                    {({ errors, processing }) => (
+                        <>
+                            <TextField
                                 id="email"
-                                name="email"
+                                label="Email"
                                 type="email"
                                 autoComplete="username"
                                 required
-                                aria-invalid={errors.email !== undefined}
-                                aria-describedby="email-error"
-                                className={inputClass}
+                                error={errors.email}
                             />
-                            <p id="email-error" role="alert" className="text-sm text-red-700 dark:text-red-300">
-                                {errors.email}
-                            </p>
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                            <label htmlFor="password">Kata sandi</label>
-                            <input
+                            <TextField
                                 id="password"
-                                name="password"
+                                label="Kata sandi"
                                 type="password"
                                 autoComplete="current-password"
                                 required
-                                aria-invalid={errors.password !== undefined}
-                                aria-describedby="password-error"
-                                className={inputClass}
+                                error={errors.password}
                             />
-                            <p id="password-error" role="alert" className="text-sm text-red-700 dark:text-red-300">
-                                {errors.password}
-                            </p>
-                        </div>
-
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="min-h-11 rounded bg-neutral-900 px-4 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 dark:bg-neutral-100 dark:text-neutral-900"
-                        >
-                            {processing ? 'Memeriksa…' : 'Masuk'}
-                        </button>
-                    </>
-                )}
-            </Form>
+                            <Button type="submit" disabled={processing}>
+                                {processing ? 'Memeriksa…' : 'Masuk'}
+                            </Button>
+                        </>
+                    )}
+                </Form>
+            </div>
         </main>
     );
 }
