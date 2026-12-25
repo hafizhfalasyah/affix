@@ -10,6 +10,7 @@
 - Set `published_at` from TikTok. Mark videos the API does not return as not found, without deleting data.
 - Add quick entry of retention, clicks, orders, and commission for several videos.
 - Add cost entry and the Performance screen with profit per content and per mode.
+- The product form owns the oldest `product_purchase` cost of a product (`domain::purchase_cost`). Keep it from overwriting a purchase entered by hand.
 
 ## Done when
 - Cumulative rows are never summed, proven by a test.

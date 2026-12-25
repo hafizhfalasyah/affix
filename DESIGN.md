@@ -151,16 +151,37 @@ One radius, `rounded-control` (6 px), for buttons, fields, and panels. Sections 
 ## Components
 
 ### Button (`components/ui/button.tsx`)
-`primary` is a 3.5rem ink block, one per screen. `plain` is semibold text, underlined on hover, at least 44 px high. Primary rises 2 px on hover. Disabled drops to 60% opacity, and the label says what is happening, such as "Memeriksa…".
+`Button` acts, `ButtonLink` opens a page, and both share two looks. `primary` is a 3.5rem ink block, one per screen. `plain` is semibold text, underlined on hover, at least 44 px high. Primary rises 2 px on hover. Disabled drops to 60% opacity, and the label says what is happening, such as "Memeriksa…".
 
 ### Text field (`components/ui/text-field.tsx`)
-Label above, `muted` border, error below. An error adds a 2 px `mark` border, an icon, and announced text. Autofilled fields keep the same colors. Typed values stay, except passwords.
+Label above, `muted` border, then an optional `muted` hint and the error below. An error adds a 2 px `mark` border, an icon, and announced text. Autofilled fields keep the same colors. Typed values stay, except passwords.
+
+### Text area (`components/ui/text-area.tsx`)
+The text field for longer text. A list of facts is one text area with one item per line.
+
+### Field error (`components/ui/field-error.tsx`)
+The icon and announced text under every field, radio group, and upload.
+
+### File picker (`pages/Products/Edit.tsx`)
+A 3.5rem label around a hidden file input, with a `muted` border. During an upload it is disabled and shows the percentage. Errors below name the file.
+
+### Filter links (`pages/Products/Index.tsx`)
+Text links in one row, at least 44 px high. The current one is semibold with a 3 px `mark` underline.
+
+### Confirm dialog (`components/ui/confirm-dialog.tsx`)
+A native `<dialog>` for deleting something: a `plain` trigger, a question as the title, what is lost, then the action and "Batal", which has the focus first. The browser returns focus to the trigger. When the trigger disappears with the deleted item, the page moves focus itself.
+
+### Form section (`FormSection` in `components/products/product-form.tsx`)
+A `hair` line, the title and one explanation on the left, the fields on the right. Below 1024 px the title moves above the fields.
+
+### List row (`pages/Products/Index.tsx`)
+Lists sit on open ground: a `hair` line per row, a small photo, the name as the link for the whole row, then labelled values. No cards and no table header.
 
 ### Page header (`components/ui/page-header.tsx`)
 A title and one lead sentence.
 
 ### Shell (`layouts/app-layout.tsx`)
-Skip link, wordmark, "Menu", and "Akun", nothing more. The bar is clear on laptops until a section marked `data-solid-bar` enters the screen, then stays solid until it leaves again or the page changes. "Akun" opens a native popover with the owner's name and "Keluar".
+Skip link, wordmark, "Menu", and "Akun", nothing more. After an action, `inertia::flash("notice", ..)` shows one line on `ink` at the bottom, on the right from 768 px, for six seconds and announces it. The bar is clear on laptops until a section marked `data-solid-bar` enters the screen, then stays solid until it leaves again or the page changes. Work screens mark their whole content, so the bar is always solid. "Akun" opens a native popover with the owner's name and "Keluar".
 
 ### Menu (`components/menu-toggle.tsx`)
 One toggle for all sizes. Click, tap, Enter, or a resting mouse opens it (90 ms in, 280 ms out). The panel arrives within 240 ms, because the menu also serves work screens. Escape, an outside click, or moving focus away closes it. Every screen of the app is listed. One without a page is muted text, not a link, and says "Belum tersedia" on its own row. When a task ships a screen, add its `href` in `screens`.

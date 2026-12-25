@@ -11,7 +11,7 @@ interface Screen {
 
 const screens: Screen[] = [
     { name: 'Beranda', description: 'Langkah berikutnya dan target minggu ini', href: '/' },
-    { name: 'Produk', description: 'Fakta, foto, dan komisi tiap produk' },
+    { name: 'Produk', description: 'Fakta, foto, dan komisi tiap produk', href: '/products' },
     { name: 'Riset', description: 'Catatan video yang sedang ramai' },
     { name: 'Ide', description: 'Lima ide per produk, urut skor' },
     { name: 'Konten', description: 'Papan video menurut status' },
@@ -32,8 +32,11 @@ const linkName =
 const about =
     'col-span-full text-pretty text-muted max-md:[@media(height<52rem)]:hidden md:col-span-1 md:col-start-2 md:row-start-1';
 
+// A page below a screen, such as the form of one product, still belongs to that screen...
+const isCurrent = (path: string, href: string) => path === href || (href !== '/' && path.startsWith(`${href}/`));
+
 export function MenuToggle({ onOpen }: { onOpen: () => void }) {
-    const { url } = usePage();
+    const path = usePage().url.split('?')[0];
     const [open, setOpen] = useState(false);
     const boxRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -203,7 +206,7 @@ export function MenuToggle({ onOpen }: { onOpen: () => void }) {
                                 {screen.href ? (
                                     <Link
                                         href={screen.href}
-                                        aria-current={url.split('?')[0] === screen.href ? 'page' : undefined}
+                                        aria-current={isCurrent(path, screen.href) ? 'page' : undefined}
                                         onClick={() => change(false)}
                                         className={`group ${row}`}
                                     >

@@ -21,6 +21,7 @@ src/
     idea_score.rs
     diagnosis.rs
     profit.rs
+    purchase_cost.rs    the only writer of the product form's purchase cost
   http/handlers/        one file per resource
   http/middleware/
   jobs/                 one file per job

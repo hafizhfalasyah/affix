@@ -1,4 +1,4 @@
-use laravel::db;
+use laravel::db::{self, col};
 use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
@@ -17,13 +17,19 @@ pub enum MaterialSource {
 }
 
 /// Facts copied from the product page, the only basis for claims.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, db::Json)]
+#[laravel::input]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, db::Json)]
 #[serde(default)]
 pub struct ProductFacts {
+    #[validate(max_items(30), each(required, max_length(200)).label("colors"), label = "colors")]
     pub colors: Vec<String>,
+    #[validate(max_items(30), each(required, max_length(200)).label("materials"), label = "materials")]
     pub materials: Vec<String>,
+    #[validate(max_items(30), each(required, max_length(200)).label("sizes"), label = "sizes")]
     pub sizes: Vec<String>,
+    #[validate(max_items(30), each(required, max_length(200)).label("features"), label = "features")]
     pub features: Vec<String>,
+    #[validate(max_length(5000), label = "size chart")]
     pub size_chart: Option<String>,
 }
 
@@ -58,6 +64,28 @@ pub struct Product {
     pub ai_requests: HasMany<AiRequest>,
     #[has_many]
     pub costs: HasMany<Cost>,
+}
+
+impl Product {
+    /// Load a product and lock its row until the transaction ends, so two requests take turns.
+    pub async fn find_locked(id: u64) -> laravel::Result<Self> {
+        // Model queries cannot lock, so lock the row first and then load it.
+        db::table("products")
+            .filter(col("id").eq(id))
+            .lock_for_update()
+            .value::<i64>("id")
+            .await?;
+
+        Self::find_or_fail(id).await
+    }
+
+    /// Whole rupiah for one order, rounded down.
+    pub fn commission_per_order(&self) -> i64 {
+        let commission = Decimal::from(self.price_idr) * &self.commission_percent / Decimal::from(100);
+
+        // At most 100% of the price, so it always fits...
+        commission.to_i64().unwrap_or_default()
+    }
 }
 
 #[factory(Product)]

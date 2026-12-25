@@ -1,11 +1,34 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 import IconLogout from '@tabler/icons-react/icons/IconLogout';
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { MenuToggle } from '@/components/menu-toggle';
 import { Button } from '@/components/ui/button';
 import { Wordmark } from '@/components/ui/wordmark';
 import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP, useSmoothScroll } from '@/lib/motion';
+
+const NOTICE_MS = 6000;
+
+function Notice() {
+    const { flash } = usePage();
+    const [expired, setExpired] = useState<typeof flash>();
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => setExpired(flash), NOTICE_MS);
+        return () => window.clearTimeout(timer);
+    }, [flash]);
+
+    return (
+        <div
+            role="status"
+            className="pointer-events-none fixed inset-x-5 bottom-18 z-10 flex justify-center md:inset-x-10 md:bottom-8 md:justify-end"
+        >
+            {flash.notice && flash !== expired && (
+                <p className="rounded-control bg-ink px-5 py-3.5 font-semibold text-sheet">{flash.notice}</p>
+            )}
+        </div>
+    );
+}
 
 export function AppLayout({ children }: { children: ReactNode }) {
     const { component, props } = usePage();
@@ -90,6 +113,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <main ref={mainRef} id="isi" tabIndex={-1} className="outline-none max-md:pb-14">
                 {children}
             </main>
+            <Notice />
         </>
     );
 }

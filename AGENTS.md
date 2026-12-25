@@ -10,6 +10,7 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - `src/http/handlers/` — Request handlers organized by resource.
 - `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
 - `src/models/` — Database models, their enums, and factories. `labels.rs` holds every Indonesian enum label.
+- `src/services/` — External systems and files. `media_storage.rs` stores and deletes uploads on the private disk.
 - `src/config/` — Application configuration structs.
 - `src/console/` — Console commands.
 - `database/migrations/` — Database migrations.

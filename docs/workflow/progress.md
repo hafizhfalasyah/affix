@@ -8,7 +8,7 @@ Status: Todo or Done (YYYY-MM-DD).
 | T02 | Design system and app shell | Done (2026-12-24) |
 | T03 | Database schema and models | Done (2026-12-24) |
 | T04 | Content status engine | Done (2026-12-24) |
-| T05 | Products and material | Todo |
+| T05 | Products and material | Done (2026-12-26) |
 | T06 | Text AI service | Todo |
 | T07 | References and ideas | Todo |
 | T08 | Manual brief | Todo |
@@ -27,8 +27,10 @@ Status: Todo or Done (YYYY-MM-DD).
 - Tests need a valid `.env` and a PostgreSQL user that can create databases.
 - Follow `DESIGN.md` for screens. A task that ships a screen adds its `href` in `screens` in `components/menu-toggle.tsx`.
 - Restart the running app after `npm run build`; it caches the asset manifest and otherwise shows a blank page.
-- PostgreSQL 18 reports `ON DELETE RESTRICT` with a code that `db::is_foreign_key_violation` does not know. Check for contents before deleting a product.
 - `laravel db:seed` works only with `APP_ENV=local`, and tests cannot run as `local`. Test `seeders::samples()` instead.
 - Tests cover the schema on an empty database. The owner still runs `laravel migrate` on the local one after each task that adds tables.
 - Change a status only with `domain::content_status::transition`. In a handler, `error.downcast_ref::<TransitionError>()` gives the message to show beside a field; `NotAllowed` is 409, the rest 422. Limit input length in the handler.
-- In tests, no connection ever commits, not even `outside_transaction()`. To test locks between connections, use `committing_app` in `tests/content_status.rs` and delete the rows afterwards.
+- In tests, no connection ever commits, not even `outside_transaction()`. To test locks between connections, use `committing_app` in `src/testing.rs` and delete the rows afterwards.
+- `Product::find_locked` locks a product. Use it before a change that depends on its contents, photos, or costs.
+- `services::media_storage` stores and deletes uploads. T09 must fix the file a stopped request leaves behind; see its "Done when".
+- `inertia::flash("notice", ..)` shows a message in the app shell. `invalid!` text is not translated, so write it in Indonesian.

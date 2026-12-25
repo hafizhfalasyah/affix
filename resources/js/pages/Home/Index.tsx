@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 
 import { FrameScene } from '@/components/frames/frame-scene';
 import type { FrameStage, View } from '@/components/frames/scene';
+import { ButtonLink } from '@/components/ui/button';
 import { AppLayout } from '@/layouts/app-layout';
 import {
     enterEase,
@@ -206,7 +207,9 @@ export default function Index() {
                         <p className="max-w-[30ch] text-lead">
                             Catat satu produk dan komisinya. Dari situ AFFIX menyusun ide, brief, sampai hasilnya.
                         </p>
-                        <p className="text-muted">Layar Produk belum tersedia.</p>
+                        <div className="mt-2">
+                            <ButtonLink href="/products/create">Tambah produk</ButtonLink>
+                        </div>
                     </div>
                 </section>
 

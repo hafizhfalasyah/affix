@@ -17,7 +17,7 @@
 - Replacing a video keeps the old file.
 - Non-TikTok, short, and duplicate links are refused with a clear message.
 - A publish time in the future is refused beside its field (D17).
-- A failed upload leaves no file or row.
+- A failed upload leaves no file or row, also when the browser disconnects or the request times out. Today `media_storage::store` runs before the transaction, and a stopped request skips the cleanup in `product_photos::store`. Fix both uploads.
 - Video requests are authorized and range limits are validated.
 
 ## Manual check
