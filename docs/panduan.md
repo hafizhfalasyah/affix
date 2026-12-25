@@ -117,7 +117,9 @@ Impeccable bisa mengirim telemetri anonim tentang arah desain yang dipilih. Untu
 | 2. Bersihkan konteks | `/clear` | — |
 | 3. Bangun sampai selesai | `/build T01` | Setujui permintaan izin `git push`. Khusus tugas UI, masuk sendiri jika browser meminta login |
 | 4. Uji manual | — | Ikuti langkah dari laporan. Jika ada masalah, ketik `/fix <gejala>` |
-| 5. Tutup sesi | `/exit` | — |
+| 5. Tutup sesi | `/exit` | Buka sesi tugas berikutnya dengan perintah dari laporan |
+
+Setiap laporan agen ditutup dengan bagian **Langkah Anda sekarang**: posisi pekerjaan, langkah bernomor dengan perintah siap salin, rekomendasi, dan keputusan yang menunggu Anda. Jika pekerjaan gagal atau terhenti, bagian itu juga menyebut cara melanjutkannya. Cukup ikuti bagian itu.
 
 Setelah rencana disetujui, `/build` menjalankan sisanya sendiri tanpa perlu diingatkan:
 
@@ -225,6 +227,7 @@ Target user baru bisa butuh waktu sampai satu jam untuk muncul. Susunan menu Tik
 
 | Gejala | Tindakan |
 |---|---|
+| Bingung harus melakukan apa | Ketik `Apa langkah saya sekarang?` |
 | Sesi panjang dan mulai melenceng | `/clear`, lalu ulangi perintah terakhir dengan kode yang sama |
 | Rencana terasa rumit | Balas `Sederhanakan. Hapus yang tidak diminta tugas ini.` |
 | Tampilan terasa biasa saja | Sebutkan layar dan bagian yang mengganggu, lalu ulangi `/style` |

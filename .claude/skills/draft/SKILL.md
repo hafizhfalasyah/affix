@@ -34,6 +34,6 @@ Status: Draft
 
 6. Check the plan against every "Done when" item, the file map, and the simplicity rules. Remove anything the task does not need.
 
-Reply in Indonesian, at most 12 lines: outcome, main choices, files touched, risks, and questions with your recommended answer. End by asking the owner to reply `setuju` or request changes.
+Reply in Indonesian, at most 12 lines: outcome, main choices, files touched, risks, and questions with your recommended answer. Then add **Langkah Anda sekarang**, following "Closing every report" in `CLAUDE.md`: reply `setuju` or write the changes, and what happens after that.
 
-After approval, set `Status: Approved`, then tell the owner to run `/clear` and `/build $ARGUMENTS`. Do not start building.
+After approval, set `Status: Approved` and reply with **Langkah Anda sekarang** again: `/clear`, then `/build $ARGUMENTS`, and what the owner may be asked during the build. Do not start building.

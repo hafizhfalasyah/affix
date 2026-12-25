@@ -41,6 +41,8 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 
 Every change ends with updated documentation, one commit, and a verified push to `staging` and then `main`. Read `.claude/rules/delivery.md` before you start and follow it when you finish. The hooks in `.githooks/` enforce the commit format, the ban on co-authors, and the push order.
 
+End the reply to the owner with the section **Langkah Anda sekarang**, as described in "Closing every report" in `CLAUDE.md`.
+
 ## Skills
 
 Load the relevant skill under `.agents/skills/` when working on these areas:

@@ -18,4 +18,4 @@ Save **$ARGUMENTS**. Read `.claude/rules/delivery.md` first and follow it exactl
 
 Do not report success while any verification is missing. If a step is blocked, say which step, why, and what is already on each branch.
 
-Reply in Indonesian, at most 6 lines: commit hash and message, state of `staging` and `main`, CI result, documents updated, and the next task with its launch command from `docs/panduan.md`. If `/build` or `/fix` started this skill, continue with its report instead.
+Reply in Indonesian, at most 6 lines: commit hash and message, state of `staging` and `main`, CI result, and documents updated. Then add **Langkah Anda sekarang**, following "Closing every report" in `CLAUDE.md`. If `/build` or `/fix` started this skill, continue with its report instead.

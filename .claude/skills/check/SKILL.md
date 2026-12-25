@@ -27,4 +27,6 @@ Review **$ARGUMENTS** as an independent senior engineer. Do not modify files, co
 Reply in Indonesian with at most 10 findings, worst first:
 `[WAJIB|SARAN] path:line — masalah — skenario — perbaikan singkat`
 
+Then add **Langkah Anda sekarang**, following "Closing every report" in `CLAUDE.md`: `/save $ARGUMENTS` when nothing is WAJIB, otherwise a ready-to-copy request to fix the WAJIB findings and run `/check $ARGUMENTS` again. `/build` and `/fix` ignore this section and continue by themselves.
+
 End with one line: `LAYAK DISIMPAN` when nothing is WAJIB, otherwise `PERBAIKI DULU`.

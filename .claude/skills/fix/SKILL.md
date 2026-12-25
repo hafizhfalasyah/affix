@@ -17,4 +17,4 @@ Symptom: $ARGUMENTS
 
 If the fix needs a change to behavior in the spec, schema, or security, stop and ask.
 
-Reply in Indonesian, at most 10 lines: root cause, fix, test, documents updated, commit hash with the state of `staging` and `main`, and how to check it by hand.
+Reply in Indonesian, at most 10 lines: root cause, fix, test, documents updated, commit hash with the state of `staging` and `main`, and how to check it by hand. Then add **Langkah Anda sekarang**, following "Closing every report" in `CLAUDE.md`: test the fix, type `/fix <gejala>` if it still fails, otherwise the command that resumes the current or next task.

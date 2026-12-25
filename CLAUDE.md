@@ -21,6 +21,16 @@ One task at a time, in order: `/draft` → owner approval → `/build` → `/sty
 - If the owner asks for a task in plain words, read and follow the same skill files in `.claude/skills/`.
 - Every change ends the same way, without being asked: update all affected documentation including `README.md`, commit as `(type) summary` without a co-author, push to `staging`, verify, push to `main`, verify. The procedure is `.claude/rules/delivery.md`.
 
+## Closing every report
+The owner must always know what to do next without opening another document. Every reply that finishes a skill or a request, stops, fails, or waits for the owner ends with the section **Langkah Anda sekarang**. It does not count toward a skill's line limit.
+1. One line on where things stand: finished, waiting for an answer, or stuck.
+2. Numbered steps in order. Give each command in full, ready to copy, and say where it is typed (PowerShell or Claude Code) and what the owner should see. Take session commands from section 3 of `docs/panduan.md`.
+3. If there is more than one way forward, the one you recommend and why.
+4. Every decision that waits for the owner, including Proposed rows in `decisions.md`: its effect in plain words, your recommended answer, what to reply, and the task that needs it. Leave this out if nothing waits.
+5. After a failure or a stop: what is already saved, on which branch, and the exact command that continues the work.
+
+Name only steps that are really needed; for example, ask for `laravel migrate` only when `laravel migrate:status` lists a pending migration. When one skill runs inside another, only the outer reply has this section. If the owner asks what to do next, check `docs/workflow/progress.md`, `docs/plans/`, and `git status`, then answer with this section.
+
 ## Non-negotiables
 - Security and data protection outrank speed, convenience, and looks.
 - Content status changes only through the single transition function in `docs/spec/03-content-status.md`.

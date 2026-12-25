@@ -20,7 +20,7 @@ Build task **$ARGUMENTS** from its approved plan.
    2. Run `/check $ARGUMENTS`. Fix every WAJIB finding, run the related checks, and run `/check` again until it ends with `LAYAK DISIMPAN`.
    3. Run `/save $ARGUMENTS`. The task is finished only when `/save` has verified both pushes.
 
-If the same error, or the same WAJIB finding, survives three attempts, stop. Report the likely cause and two options.
+If the same error, or the same WAJIB finding, survives three attempts, stop. Report the likely cause and two options, and say which one you recommend.
 
 Reply in Indonesian, at most 15 lines:
 - **Hasil**: selesai atau belum, beserta butir yang belum.
@@ -29,4 +29,4 @@ Reply in Indonesian, at most 15 lines:
 - **Dokumentasi**: dokumen yang diperbarui.
 - **Commit dan push**: hash, lalu status `staging` dan `main`.
 - **Uji manual**: langkah klik dengan hasil yang diharapkan.
-- **Berikutnya**: tugas berikutnya dan perintah sesinya dari `docs/panduan.md`.
+- **Langkah Anda sekarang**: follow "Closing every report" in `CLAUDE.md`. After a finished task: do the manual test, type `/fix <gejala>` if something is wrong, otherwise `/exit`, open the next task's session, and type `/draft <next task>`.
