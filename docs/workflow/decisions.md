@@ -20,4 +20,4 @@ An **Accepted** decision overrides `docs/spec/`. Agents may add rows as **Propos
 | D14 | Push to `staging`, wait for CI, then push the same commit to `main`. Commits use `(type) summary` without a co-author. This replaces Conventional Commits | The owner's delivery rules in `.claude/rules/delivery.md` | Accepted |
 | D15 | The GitHub repository stays public | Owner's choice. Real data and secrets never enter it | Accepted |
 | D16 | Choosing or changing to AI mode is refused until `ai_video_enabled` is on. The status engine takes the estimated AI cost from its caller | F5 locks AI mode, which the transition table does not mention | Accepted |
-| D17 | Refuse a `published_at` in the future when a video link is saved, starting with the T09 form | A wrong time blocks the evaluation and `published` has no way back. The specification does not require it | Proposed |
+| D17 | Refuse a `published_at` in the future when a video link is saved, starting with the T09 form | A wrong time blocks the evaluation and `published` has no way back. The specification does not require it | Accepted |

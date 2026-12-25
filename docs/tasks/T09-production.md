@@ -16,6 +16,7 @@
 - One feature test carries a content from Terpilih to Tayang.
 - Replacing a video keeps the old file.
 - Non-TikTok, short, and duplicate links are refused with a clear message.
+- A publish time in the future is refused beside its field (D17).
 - A failed upload leaves no file or row.
 - Video requests are authorized and range limits are validated.
 
