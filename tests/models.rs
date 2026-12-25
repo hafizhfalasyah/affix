@@ -1,8 +1,8 @@
 use app::models::{
-    AiPurpose, AiRequest, AiRequestStatus, Brief, BriefSource, Content, ContentFormat, ContentStatus, ContentStatusLog,
-    Cost, CostKind, Diagnosis, Evaluation, HookType, MaterialSource, MediaFile, MediaKind, MetricSnapshot,
-    MetricSource, Mode, Objective, PerformanceInput, Product, ProductFacts, TiktokAccount, TrendReference, User,
-    Verdict,
+    AiFailure, AiPurpose, AiRequest, AiRequestStatus, Brief, BriefSource, Content, ContentFormat, ContentStatus,
+    ContentStatusLog, Cost, CostKind, Diagnosis, Evaluation, HookType, MaterialSource, MediaFile, MediaKind,
+    MetricSnapshot, MetricSource, Mode, Objective, PerformanceInput, Product, ProductFacts, TiktokAccount,
+    TrendReference, User, Verdict,
 };
 use laravel::db;
 use laravel::model::create;
@@ -49,6 +49,12 @@ async fn every_enum_variant_is_stored(_app: Application) -> laravel::Result<()> 
         let product = create!(Product::factory() { material_source: source, permission_note: "Ada izin" }).await?;
 
         assert_eq!(Product::find_or_fail(product.id).await?.material_source, *source);
+    }
+
+    for error in AiFailure::VARIANTS {
+        let request = create!(AiRequest::factory() { error }).await?;
+
+        assert_eq!(AiRequest::find_or_fail(request.id).await?.error, Some(*error));
     }
 
     for kind in MediaKind::VARIANTS {

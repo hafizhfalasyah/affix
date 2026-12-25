@@ -14,7 +14,7 @@ mod tiktok_account;
 mod trend_reference;
 mod user;
 
-pub use ai_request::{AiPurpose, AiRequest, AiRequestFactory, AiRequestStatus};
+pub use ai_request::{AiFailure, AiPurpose, AiRequest, AiRequestFactory, AiRequestStatus};
 pub use app_settings::AppSettings;
 pub use brief::{Brief, BriefFactory, BriefSource};
 pub use content::{Content, ContentFactory, ContentFormat, ContentStatus, HookType, Mode, Objective, ScoreBreakdown};

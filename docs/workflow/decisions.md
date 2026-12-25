@@ -22,3 +22,4 @@ An **Accepted** decision overrides `docs/spec/`. Agents may add rows as **Propos
 | D16 | Choosing or changing to AI mode is refused until `ai_video_enabled` is on. The status engine takes the estimated AI cost from its caller | F5 locks AI mode, which the transition table does not mention | Accepted |
 | D17 | Refuse a `published_at` in the future when a video link is saved, starting with the T09 form | A wrong time blocks the evaluation and `published` has no way back. The specification does not require it | Accepted |
 | D18 | A recorded purchase cost stays when a product's source changes from `purchased`. Choosing `purchased` again corrects the same cost | The money was spent. A wrong amount can still be corrected | Accepted |
+| D19 | `ai_requests.purpose` also allows `test` | The connection test in Settings is recorded and counted without posing as an idea request | Accepted |

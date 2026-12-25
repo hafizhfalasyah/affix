@@ -18,6 +18,7 @@ src/
   domain/               business rules, no HTTP or external calls
     content_status/     transitions, checks, errors
     brief/              payload, validation
+    ai_requests.rs      the only writer of `ai_requests`: start, retry, paste, copy text, today's count
     idea_score.rs
     diagnosis.rs
     profit.rs
@@ -40,7 +41,7 @@ database/migrations/  database/seeders/
 ```
 
 ## Dependency direction
-`routes → handlers → domain and services → models`. Domain never imports handlers or services. `components/ui` never imports domain components. Pages do not import other pages.
+`routes → handlers → domain and services → models`. Domain never imports handlers or services. For AI requests, `domain/ai_requests.rs` queues the job and reads the agents' output types; the job calls the agent and stores the result through the domain. `components/ui` never imports domain components. Pages do not import other pages.
 
 ## Naming
 | Item | Style | Example |

@@ -1,8 +1,9 @@
 import { useForm } from '@inertiajs/react';
-import { type FormEvent, type ReactNode, useEffect, useRef } from 'react';
+import { type FormEvent, useEffect, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field-error';
+import { FormSection } from '@/components/ui/form-section';
 import { TextArea } from '@/components/ui/text-area';
 import { TextField } from '@/components/ui/text-field';
 import { commissionPerOrder, formatNumber, formatRupiah, parseDecimal, parseWhole } from '@/lib/rupiah';
@@ -61,18 +62,6 @@ const toLines = (text: string) => [
 ];
 
 const optionalNumber = (value: number | string | null | undefined) => (value == null ? '' : formatNumber(value));
-
-export function FormSection({ title, about, children }: { title: string; about: string; children: ReactNode }) {
-    return (
-        <section className="grid gap-x-10 gap-y-6 border-t border-hair py-10 lg:grid-cols-[17rem_minmax(0,44rem)]">
-            <div className="flex flex-col gap-2">
-                <h2 className="text-lead font-semibold">{title}</h2>
-                <p className="max-w-[44ch] text-sm text-muted">{about}</p>
-            </div>
-            <div className="flex min-w-0 flex-col gap-6">{children}</div>
-        </section>
-    );
-}
 
 export function ProductForm({ product, purchasePrice, materialOptions }: Props) {
     const formRef = useRef<HTMLFormElement>(null);

@@ -2,10 +2,11 @@ import { Form, Head, useForm } from '@inertiajs/react';
 import IconExternalLink from '@tabler/icons-react/icons/IconExternalLink';
 import { type ChangeEvent, useRef, useState } from 'react';
 
-import { FormSection, type MaterialOption, type Product, ProductForm } from '@/components/products/product-form';
+import { type MaterialOption, type Product, ProductForm } from '@/components/products/product-form';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { FieldError } from '@/components/ui/field-error';
+import { FormSection } from '@/components/ui/form-section';
 import { PageHeader } from '@/components/ui/page-header';
 import { AppLayout } from '@/layouts/app-layout';
 

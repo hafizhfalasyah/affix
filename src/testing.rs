@@ -4,6 +4,15 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::prelude::*;
 use laravel::{Application, task};
 
+/// Keep the owner's key out of every test. A request that no fake answers ends at a closed local port.
+const AI: [(&str, &str); 5] = [
+    ("AI_PROVIDER", "gemini"),
+    ("GEMINI_API_KEY", "kunci-uji"),
+    ("GEMINI_URL", "http://127.0.0.1:9"),
+    ("GEMINI_MODEL", "model-utama"),
+    ("GEMINI_CHEAPEST_MODEL", "model-hemat"),
+];
+
 /// Create a fresh application for tests, reading `.env.testing` or `.env` with the overrides below.
 pub fn create() -> Application {
     configure().create()
@@ -29,6 +38,7 @@ pub fn configure() -> ApplicationBuilder {
             ("SMS_SENDER", "log"),
             ("WORKFLOW_STORE", "memory"),
         ])
+        .with_envs(AI)
         .refresh_database()
 }
 
@@ -49,6 +59,7 @@ pub async fn committing_app() -> laravel::Result<Application> {
     Ok(crate::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_env("DATABASE_URL", format!("{server}/{database}?{options}"))
+        .with_envs(AI)
         .create())
 }
 

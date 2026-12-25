@@ -151,7 +151,7 @@ One radius, `rounded-control` (6 px), for buttons, fields, and panels. Sections 
 ## Components
 
 ### Button (`components/ui/button.tsx`)
-`Button` acts, `ButtonLink` opens a page, and both share two looks. `primary` is a 3.5rem ink block, one per screen. `plain` is semibold text, underlined on hover, at least 44 px high. Primary rises 2 px on hover. Disabled drops to 60% opacity, and the label says what is happening, such as "Memeriksa…".
+`Button` acts, `ButtonLink` opens a page, and both share two looks. `primary` is a 3.5rem ink block, one per screen. `plain` is semibold text, underlined on hover, at least 44 px high. Primary rises 2 px on hover. Disabled drops to 60% opacity and ignores clicks but keeps the keyboard focus, and the label says what is happening, such as "Memeriksa…".
 
 ### Text field (`components/ui/text-field.tsx`)
 Label above, `muted` border, then an optional `muted` hint and the error below. An error adds a 2 px `mark` border, an icon, and announced text. Autofilled fields keep the same colors. Typed values stay, except passwords.
@@ -171,8 +171,11 @@ Text links in one row, at least 44 px high. The current one is semibold with a 3
 ### Confirm dialog (`components/ui/confirm-dialog.tsx`)
 A native `<dialog>` for deleting something: a `plain` trigger, a question as the title, what is lost, then the action and "Batal", which has the focus first. The browser returns focus to the trigger. When the trigger disappears with the deleted item, the page moves focus itself.
 
-### Form section (`FormSection` in `components/products/product-form.tsx`)
+### Form section (`components/ui/form-section.tsx`)
 A `hair` line, the title and one explanation on the left, the fields on the right. Below 1024 px the title moves above the fields.
+
+### AI request status (`components/ai/ai-request-status.tsx`)
+The last AI request in a `role="status"` region: purpose and status in words, the reason and next step when it failed, and the time in WIB. A failure adds the `mark` icon. While pending it reloads the page's data every 2 seconds; after 20 seconds it names `laravel dev` as the likely cause. "Coba lagi", "Salin prompt", and "Simpan jawaban" are `plain`, so the page keeps its one primary button. When a button disappears with its status, focus moves to the region.
 
 ### List row (`pages/Products/Index.tsx`)
 Lists sit on open ground: a `hair` line per row, a small photo, the name as the link for the whole row, then labelled values. No cards and no table header.

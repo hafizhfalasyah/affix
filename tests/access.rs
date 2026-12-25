@@ -33,10 +33,23 @@ async fn guests_are_redirected_to_sign_in(app: Application) {
     app.post("/sign-out").await.assert_redirect_to("/sign-in");
     app.get("/tidak-ada").await.assert_redirect_to("/sign-in");
 
-    for url in ["/products", "/products/create", "/products/1/edit", "/product-photos/1"] {
+    for url in [
+        "/products",
+        "/products/create",
+        "/products/1/edit",
+        "/product-photos/1",
+        "/settings",
+    ] {
         app.get(url).await.assert_redirect_to("/sign-in");
     }
-    for url in ["/products", "/products/1/archive", "/products/1/photos"] {
+    for url in [
+        "/products",
+        "/products/1/archive",
+        "/products/1/photos",
+        "/ai-tests",
+        "/ai-requests/1/retry",
+        "/ai-requests/1/paste",
+    ] {
         app.post(url).await.assert_redirect_to("/sign-in");
     }
     for url in ["/products/1", "/products/1/archive", "/product-photos/1"] {

@@ -1,0 +1,117 @@
+use laravel::ai::{self, Agent, InsufficientCredits, InvalidOutput, Overloaded, ProviderError, RateLimited, Usage};
+use laravel::http::client;
+use laravel::prelude::*;
+use laravel::queue::{Queueable, job};
+use serde_json::Value;
+
+use crate::ai::agents::idea_agent::IdeaAgent;
+use crate::domain::ai_requests;
+use crate::models::{AiFailure, AiPurpose, AiRequest};
+
+#[derive(Queueable)]
+pub struct RunAiRequest {
+    pub ai_request_id: u64,
+}
+
+// Two calls of at most two minutes each fit inside the job's own limit...
+#[job(tries = 1, timeout = 5.minutes())]
+impl RunAiRequest {
+    pub async fn handle(self) -> laravel::Result<()> {
+        // Deleting a product deletes its requests...
+        let Some(request) = AiRequest::find(self.ai_request_id).await? else {
+            return Ok(());
+        };
+        let mut failure = AiFailure::MissingKey;
+
+        for model in ai_requests::models().into_iter().flatten() {
+            if !ai_requests::mark_sent(request.id, &model).await? {
+                return Ok(());
+            }
+
+            match ask(&request, &model).await {
+                Ok((response, usage)) => {
+                    return ai_requests::succeed(
+                        request.id,
+                        response,
+                        i32::try_from(usage.input_tokens)?,
+                        i32::try_from(usage.output_tokens)?,
+                    )
+                    .await;
+                }
+                Err(error) => {
+                    failure = AiFailure::from(&error);
+                    // The error itself may quote the prompt or the answer...
+                    laravel::report(laravel::Error::msg(format!(
+                        "AI request {} failed: {failure:?}",
+                        request.id
+                    )));
+
+                    if !is_worth_another_model(&error) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        ai_requests::fail(request.id, failure).await
+    }
+
+    async fn failed(self, _error: &laravel::Error) -> laravel::Result<()> {
+        ai_requests::fail(self.ai_request_id, AiFailure::Interrupted).await
+    }
+}
+
+async fn ask(request: &AiRequest, model: &str) -> laravel::Result<(Value, Usage)> {
+    match request.purpose {
+        AiPurpose::Ideas => {
+            let answer = IdeaAgent
+                .prompt(&request.prompt)
+                .model(model)
+                .timeout(2.minutes())
+                .await?;
+
+            Ok((serde_json::to_value(answer.output)?, answer.usage))
+        }
+        AiPurpose::Test => {
+            let answer = ai::prompt(&request.prompt).model(model).timeout(2.minutes()).await?;
+
+            Ok((Value::String(answer.output), answer.usage))
+        }
+        AiPurpose::Brief => Err(laravel::Error::msg("no agent answers brief requests")),
+    }
+}
+
+/// The framework switches providers on these errors, not models, so the job does it.
+fn is_worth_another_model(error: &laravel::Error) -> bool {
+    error.is::<RateLimited>() || error.is::<InsufficientCredits>() || error.is::<Overloaded>()
+}
+
+impl From<&laravel::Error> for AiFailure {
+    fn from(error: &laravel::Error) -> Self {
+        if error.is::<RateLimited>() || error.is::<InsufficientCredits>() {
+            return Self::Quota;
+        }
+        if error.is::<Overloaded>() {
+            return Self::Overloaded;
+        }
+        if error.is::<InvalidOutput>() {
+            return Self::InvalidOutput;
+        }
+        if let Some(ProviderError {
+            status: Some(status), ..
+        }) = error.downcast_ref()
+        {
+            return if *status >= 500 {
+                Self::Overloaded
+            } else {
+                Self::Rejected
+            };
+        }
+
+        match error.downcast_ref::<client::Error>() {
+            Some(client::Error::Connection(error)) if error.is_timeout() => Self::Timeout,
+            Some(client::Error::Connection(_)) => Self::Unreachable,
+            _ => Self::Unknown,
+        }
+    }
+}

@@ -1,7 +1,7 @@
 //! Indonesian text for every enum the owner sees.
 
 use crate::models::{
-    AiPurpose, AiRequestStatus, BriefSource, ContentFormat, ContentStatus, CostKind, Diagnosis, HookType,
+    AiFailure, AiPurpose, AiRequestStatus, BriefSource, ContentFormat, ContentStatus, CostKind, Diagnosis, HookType,
     MaterialSource, MediaKind, MetricSource, Mode, Objective, Verdict,
 };
 
@@ -106,6 +106,7 @@ impl AiPurpose {
         match self {
             Self::Ideas => "Ide",
             Self::Brief => "Brief",
+            Self::Test => "Uji sambungan",
         }
     }
 }
@@ -117,6 +118,27 @@ impl AiRequestStatus {
             Self::Succeeded => "Berhasil",
             Self::Failed => "Gagal",
             Self::Pasted => "Ditempel",
+        }
+    }
+}
+
+impl AiFailure {
+    /// What happened and what to do next.
+    pub fn message(self) -> &'static str {
+        match self {
+            Self::MissingKey => {
+                "Kunci Gemini belum ada. Isi AI_PROVIDER=gemini dan GEMINI_API_KEY di berkas .env, lalu jalankan ulang laravel dev."
+            }
+            Self::Quota => {
+                "Kuota gratis Gemini habis. Periksa sisa kuotanya di AI Studio, atau tunggu sampai kuota terisi lagi."
+            }
+            Self::Overloaded => "Layanan Gemini sedang sibuk. Coba lagi beberapa menit lagi.",
+            Self::Timeout => "Gemini tidak menjawab dalam 2 menit. Coba lagi.",
+            Self::Unreachable => "Gemini tidak bisa dihubungi. Periksa sambungan internet, lalu coba lagi.",
+            Self::Rejected => "Gemini menolak permintaan ini. Periksa GEMINI_API_KEY di berkas .env, lalu coba lagi.",
+            Self::InvalidOutput => "Jawaban Gemini tidak sesuai format, juga setelah diminta ulang. Coba lagi.",
+            Self::Interrupted => "Permintaan terhenti sebelum selesai. Pastikan laravel dev berjalan, lalu coba lagi.",
+            Self::Unknown => "Permintaan gagal karena sebab yang tidak dikenali. Coba lagi.",
         }
     }
 }

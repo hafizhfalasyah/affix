@@ -16,13 +16,19 @@ interface ButtonLinkProps {
 const base = 'inline-flex items-center gap-3 font-semibold';
 const variants = {
     primary:
-        'min-h-14 justify-center rounded-control bg-ink px-7 text-sheet transition-transform duration-200 ease-out not-disabled:hover:-translate-y-0.5 not-disabled:active:translate-y-px',
-    plain: 'min-h-11 underline-offset-8 not-disabled:hover:underline',
+        'min-h-14 justify-center rounded-control bg-ink px-7 text-sheet transition-transform duration-200 ease-out not-aria-disabled:hover:-translate-y-0.5 not-aria-disabled:active:translate-y-px',
+    plain: 'min-h-11 underline-offset-8 not-aria-disabled:hover:underline',
 };
 
-export function Button({ variant = 'primary', ...props }: ButtonProps) {
+export function Button({ variant = 'primary', disabled = false, onClick, ...props }: ButtonProps) {
     return (
-        <button className={`${base} disabled:cursor-progress disabled:opacity-60 ${variants[variant]}`} {...props} />
+        <button
+            className={`${base} aria-disabled:cursor-progress aria-disabled:opacity-60 ${variants[variant]}`}
+            // The native attribute would drop the keyboard focus...
+            aria-disabled={disabled}
+            onClick={disabled ? (event) => event.preventDefault() : onClick}
+            {...props}
+        />
     );
 }
 

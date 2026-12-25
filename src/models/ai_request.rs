@@ -11,6 +11,8 @@ use crate::models::{Content, Product};
 pub enum AiPurpose {
     Ideas,
     Brief,
+    /// The connection test in Settings.
+    Test,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
@@ -20,6 +22,22 @@ pub enum AiRequestStatus {
     Succeeded,
     Failed,
     Pasted,
+}
+
+/// Why a request failed. Only this category is kept, never the provider's own message.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum AiFailure {
+    MissingKey,
+    Quota,
+    Overloaded,
+    Timeout,
+    Unreachable,
+    Rejected,
+    InvalidOutput,
+    /// The worker stopped before it could store an answer.
+    Interrupted,
+    Unknown,
 }
 
 #[model]
@@ -33,7 +51,7 @@ pub struct AiRequest {
     pub status: AiRequestStatus,
     pub prompt: String,
     pub response: Option<Value>,
-    pub error: Option<String>,
+    pub error: Option<AiFailure>,
     pub input_tokens: Option<i32>,
     pub output_tokens: Option<i32>,
     pub created_at: Timestamp,

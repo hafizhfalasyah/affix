@@ -1,8 +1,10 @@
+pub mod ai;
 mod app;
 pub mod config;
 mod console;
 pub mod domain;
 pub mod http;
+pub mod jobs;
 pub mod models;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]

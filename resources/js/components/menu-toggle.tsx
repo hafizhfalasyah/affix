@@ -17,7 +17,7 @@ const screens: Screen[] = [
     { name: 'Konten', description: 'Papan video menurut status' },
     { name: 'Kalender', description: 'Jadwal dan video tayang per minggu' },
     { name: 'Performa', description: 'Angka tiap video dan perbandingannya' },
-    { name: 'Pengaturan', description: 'Target, batas AI, TikTok, dan Telegram' },
+    { name: 'Pengaturan', description: 'Sambungan AI dan pemakaiannya hari ini', href: '/settings' },
 ];
 
 const HOVER_OPEN_MS = 90;

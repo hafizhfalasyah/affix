@@ -8,8 +8,8 @@ Built with Laravel for Rust, Inertia React, TypeScript, Tailwind, and PostgreSQL
 
 In development, one task at a time. See [`docs/workflow/progress.md`](docs/workflow/progress.md).
 
-- Works now: one owner account, email sign-in, the application shell, Home, and products: facts, commission per order, material source, purchase cost, up to 8 private photos each, archive, and delete.
-- In place without screens yet: the database schema and models for references, contents, briefs, metrics, costs, and evaluations; and the content status engine, which decides every status change and logs it.
+- Works now: one owner account, email sign-in, the application shell, Home, and products: facts, commission per order, material source, purchase cost, up to 8 private photos each, archive, and delete. Settings shows today's AI requests and tests the Gemini connection.
+- In place without screens yet: idea requests to Gemini, with retry and a copy-paste fallback; the database schema and models for references, contents, briefs, metrics, costs, and evaluations; and the content status engine, which decides every status change and logs it.
 
 ## Setup
 
@@ -30,7 +30,16 @@ laravel dev
 
 Open `http://localhost:8000` and sign in.
 
-After pulling changes, run `laravel migrate` to add new tables.
+Text AI is optional. To use it, set these in `.env` and restart `laravel dev`:
+
+| Variable | Value |
+|---|---|
+| `AI_PROVIDER` | `gemini` |
+| `GEMINI_API_KEY` | A key from [Google AI Studio](https://aistudio.google.com) |
+
+AFFIX tries Gemini's balanced model first, then the cheapest one when the quota is used up or the service is busy. Without a key the app still works. Once the Ideas screen exists, a request that Gemini cannot answer can be finished by hand: copy the prompt into another AI chat and paste its answer back. `laravel dev` also runs the queue worker that sends the requests.
+
+After pulling changes, run `laravel migrate` to update the database.
 
 To try the app with sample data, run `laravel db:seed`. It adds 2 products, 3 references, and 4 ideas. It refuses to run outside `APP_ENV=local` or when a product already exists.
 
@@ -38,12 +47,12 @@ To try the app with sample data, run `laravel db:seed`. It adds 2 products, 3 re
 
 | Path | Content |
 |---|---|
-| `src/` | Rust application: routes, handlers, middleware, business rules, services, models, configuration, console commands |
+| `src/` | Rust application: routes, handlers, middleware, business rules, AI agents, queued jobs, services, models, configuration, console commands |
 | `database/migrations/`, `database/seeders/` | Schema and sample data |
 | `resources/` | React pages, components, styles, fonts, and images |
 | `lang/` | Indonesian validation and sign-in messages |
 | `storage/app/private/` | Uploaded photos, private to the app and never committed |
-| `tests/` | Feature, schema, model, and status rule tests |
+| `tests/` | Feature, schema, model, status rule, and AI request tests |
 | `docs/` | Owner guide, specification, tasks, decisions |
 | `.claude/`, `.agents/`, `.githooks/` | Agent workflow, framework skills, and Git hooks |
 

@@ -7,7 +7,8 @@
 
 ## Scope
 - Add the typed payload and all validation rules in `domain/brief/`, and connect them to the `briefed` requirement.
-- Add `BriefAgent` with the instructions in the spec. Retry invalid output once with its errors.
+- Add `BriefAgent` with the instructions in the spec. The framework already retries invalid output once with its errors.
+- Handle `AiPurpose::Brief` in `domain/ai_requests.rs` (`paste`, `copy_text`) and in `jobs/run_ai_request.rs` (`ask`). All three refuse it until then.
 - Build the 7-section view for reading at arm's length on a phone. The scene table becomes a step-by-step list on small screens.
 - Add hook switching, editing, regeneration, version history, copy buttons, and a print view.
 

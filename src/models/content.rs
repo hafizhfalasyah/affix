@@ -1,3 +1,4 @@
+use laravel::ai::Schema;
 use laravel::db;
 use laravel::model::{BelongsTo, Faker, HasMany, HasOne, IntoCreate, create, factory, model};
 use laravel::prelude::*;
@@ -8,7 +9,7 @@ use crate::models::{
     AiRequest, Brief, ContentStatusLog, Cost, Evaluation, MediaFile, MetricSnapshot, PerformanceInput, Product,
 };
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum, Schema)]
 #[serde(rename_all = "snake_case")]
 pub enum Objective {
     Sales,
@@ -16,7 +17,7 @@ pub enum Objective {
     Trust,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum, Schema)]
 #[serde(rename_all = "snake_case")]
 pub enum ContentFormat {
     ProductTest,
@@ -27,7 +28,7 @@ pub enum ContentFormat {
     SizeGuide,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum, Schema)]
 #[serde(rename_all = "snake_case")]
 pub enum HookType {
     Question,
