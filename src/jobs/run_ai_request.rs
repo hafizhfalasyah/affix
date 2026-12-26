@@ -1,9 +1,9 @@
 use laravel::ai::{self, Agent, InsufficientCredits, InvalidOutput, Overloaded, ProviderError, RateLimited, Usage};
 use laravel::http::client;
-use laravel::prelude::*;
 use laravel::queue::{Queueable, job};
 use serde_json::Value;
 
+use crate::ai::ANSWER_TIMEOUT;
 use crate::ai::agents::idea_agent::IdeaAgent;
 use crate::domain::ai_requests;
 use crate::models::{AiFailure, AiPurpose, AiRequest};
@@ -67,13 +67,13 @@ async fn ask(request: &AiRequest, model: &str) -> laravel::Result<(Value, Usage)
             let answer = IdeaAgent
                 .prompt(&request.prompt)
                 .model(model)
-                .timeout(2.minutes())
+                .timeout(ANSWER_TIMEOUT)
                 .await?;
 
             Ok((serde_json::to_value(answer.output)?, answer.usage))
         }
         AiPurpose::Test => {
-            let answer = ai::prompt(&request.prompt).model(model).timeout(2.minutes()).await?;
+            let answer = ai::prompt(&request.prompt).model(model).timeout(ANSWER_TIMEOUT).await?;
 
             Ok((Value::String(answer.output), answer.usage))
         }

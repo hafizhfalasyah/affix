@@ -7,6 +7,7 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
 - `src/routes/` — Route definitions (`web.rs`).
 - `src/domain/` — Business rules, without HTTP or external calls. `content_status/` is the only writer of `contents.status`, and `ai_requests.rs` of `ai_requests`.
+- `src/ai/mod.rs` — The application's HTTP client, which gives Gemini calls 2 minutes instead of the default 30 seconds.
 - `src/ai/agents/` — AI agents: instructions, typed output, and the prompt data. One file per agent.
 - `src/jobs/` — Queued jobs. `run_ai_request.rs` is the only caller of the text AI.
 - `src/http/handlers/` — Request handlers organized by resource.

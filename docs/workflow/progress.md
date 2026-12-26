@@ -35,4 +35,5 @@ Status: Todo or Done (YYYY-MM-DD).
 - `services::media_storage` stores and deletes uploads. T09 must fix the file a stopped request leaves behind; see its "Done when".
 - Text AI goes through `domain::ai_requests`; nothing else calls a provider. Handlers turn its refusals into field errors with `beside_field` in `http/handlers/mod.rs`.
 - Fake Gemini in tests with `client::fake().with("*/interactions", ..)`, as in `tests/ai_requests.rs`. `src/testing.rs` replaces the owner's key and address, so a test can never reach Google.
+- An agent's `.timeout(..)` cannot exceed the HTTP client's 30 seconds. `ai::http_client` raises that for Gemini only. `a_slow_answer_is_waited_for` proves it and takes 31 seconds.
 - `inertia::flash("notice", ..)` shows a message in the app shell. `invalid!` text is not translated, so write it in Indonesian.

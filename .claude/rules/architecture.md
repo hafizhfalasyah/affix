@@ -12,6 +12,7 @@ Every file has one obvious home. If two locations seem right, follow this map. C
 
 ```text
 src/
+  ai/mod.rs             the HTTP client's limits: 2 minutes for Gemini, 30 seconds for the rest
   ai/agents/            one file per agent
   config/               typed config sections
   console/              one file per command

@@ -1,3 +1,8 @@
+use std::io::Write;
+use std::net::{Shutdown, TcpListener};
+use std::thread;
+use std::time::Duration;
+
 use app::ai::agents::idea_agent::IdeaAgent;
 use app::domain::ai_requests::{self, AiRequestError};
 use app::jobs::RunAiRequest;
@@ -157,7 +162,7 @@ async fn an_answer_that_stays_invalid_is_refused(_app: Application) -> laravel::
 
 fn app_with_a_silent_provider() -> Application {
     // The listener accepts connections in its backlog and never answers them...
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("a free port");
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a free port");
     let address = listener.local_addr().expect("the listener has an address");
     std::mem::forget(listener);
 
@@ -175,6 +180,43 @@ async fn a_provider_that_never_answers_is_a_timeout(_app: Application) {
         .expect_err("nothing answers");
 
     assert_eq!(AiFailure::from(&error), AiFailure::Timeout);
+}
+
+fn app_with_a_slow_provider() -> Application {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a free port");
+    let address = listener.local_addr().expect("the listener has an address");
+
+    thread::spawn(move || {
+        let (mut connection, _) = listener.accept().expect("a connection");
+        let body = answer("siap").to_string();
+
+        // Longer than the 30 seconds the HTTP client waits by default...
+        thread::sleep(Duration::from_secs(31));
+        write!(
+            connection,
+            "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\n\r\n{body}",
+            body.len()
+        )
+        .expect("the client still waits");
+        // Closing with an unread request would reset the connection before the answer is read...
+        let _ = connection.shutdown(Shutdown::Write);
+        let _ = std::io::copy(&mut connection, &mut std::io::sink());
+    });
+
+    app::testing::configure()
+        .with_env("GEMINI_URL", format!("http://{address}"))
+        .create()
+}
+
+#[laravel::test(app = app_with_a_slow_provider)]
+async fn a_slow_answer_is_waited_for(_app: Application) -> laravel::Result<()> {
+    let request = ai_requests::start(AiPurpose::Test, None, None, "uji").await?;
+    let request = AiRequest::find_or_fail(request.id).await?;
+
+    assert_eq!(request.error, None);
+    assert_eq!(request.status, AiRequestStatus::Succeeded);
+
+    Ok(())
 }
 
 #[laravel::test]
