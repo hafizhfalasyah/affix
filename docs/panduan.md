@@ -181,7 +181,7 @@ AI_PROVIDER=gemini
 GEMINI_API_KEY=kunci-anda
 ```
 
-4. Hentikan `laravel dev` dengan Ctrl+C, lalu jalankan lagi.
+4. Hentikan `laravel dev` dengan Ctrl+C, jalankan `laravel migrate`, lalu jalankan `laravel dev` lagi.
 5. Buka **Pengaturan**, lalu klik **Uji sambungan AI**. Statusnya harus menjadi berhasil dan angka permintaan hari ini bertambah.
 
 Tanpa kunci, aplikasi tetap berjalan. Mulai T07, permintaan ide yang gagal, misalnya karena kuota habis, bisa diselesaikan dengan salin-tempel: klik **Salin prompt**, tempel ke aplikasi AI lain, lalu tempel jawabannya ke kolom **Tempel jawaban AI** dan klik **Simpan jawaban**. Uji sambungan tidak memakai salin-tempel.
@@ -237,6 +237,7 @@ Target user baru bisa butuh waktu sampai satu jam untuk muncul. Susunan menu Tik
 | Rencana terasa rumit | Balas `Sederhanakan. Hapus yang tidak diminta tugas ini.` |
 | Tampilan terasa biasa saja | Sebutkan layar dan bagian yang mengganggu, lalu ulangi `/style` |
 | Port 8000 terpakai | Tutup terminal lama yang masih menjalankan aplikasi |
+| "Kesalahan 500" setelah tugas baru selesai | Jalankan `laravel migrate:status`. Jika ada yang `pending`, jalankan `laravel migrate`, lalu coba lagi. `laravel dev` tidak memperbarui database |
 | Database tidak tersambung | Tekan Win+R, ketik `services.msc`, lalu jalankan layanan PostgreSQL |
 | Push ditolak hook | Baca alasannya di layar. Jangan pakai `--no-verify`. Ketik `/save <tugas>` agar agen menyelesaikannya |
 | Kuota Gemini habis | Tunggu kuota terisi lagi. Mulai T07, permintaan ide juga bisa diselesaikan dengan salin-tempel. Sisa kuota ada di tautan AI Studio pada layar Pengaturan |
