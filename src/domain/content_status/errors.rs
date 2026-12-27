@@ -76,6 +76,10 @@ pub enum TransitionError {
     #[status(422)]
     PublishedAtInFuture,
 
+    #[error("Waktu tayang tidak boleh sebelum konten ini dibuat. Periksa tanggal dan tahunnya.")]
+    #[status(422)]
+    PublishedAtBeforeContent,
+
     #[error("Video TikTok ini sudah dipakai konten lain.")]
     #[status(422)]
     LinkUsed,

@@ -23,7 +23,9 @@ pub async fn store(content: Content, Valid(form): Valid<Publication>) -> laravel
     transition(content.id, publish)
         .await
         .map_err(|error| match error.downcast_ref() {
-            Some(TransitionError::PublishedAtInFuture) => beside_field("published_at", error),
+            Some(TransitionError::PublishedAtInFuture | TransitionError::PublishedAtBeforeContent) => {
+                beside_field("published_at", error)
+            }
             _ => beside_field("tiktok_url", error),
         })?;
     inertia::flash("notice", "Video tercatat tayang.")?;

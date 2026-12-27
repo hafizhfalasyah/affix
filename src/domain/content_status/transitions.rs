@@ -275,6 +275,7 @@ async fn check_state(action: ActionKind, content: &Content) -> laravel::Result<(
 async fn apply(action: Action, to: ContentStatus, content: &mut Content) -> laravel::Result<Option<String>> {
     let content_id = content.id;
     let current_mode = content.mode;
+    let created_at = content.created_at;
     let mut changes = content.update().status(to);
     let mut note = None;
 
@@ -331,6 +332,10 @@ async fn apply(action: Action, to: ContentStatus, content: &mut Content) -> lara
 
             if published_at.is_future() {
                 return Err(TransitionError::PublishedAtInFuture.into());
+            }
+
+            if published_at < created_at {
+                return Err(TransitionError::PublishedAtBeforeContent.into());
             }
 
             changes = changes

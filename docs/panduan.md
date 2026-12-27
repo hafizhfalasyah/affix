@@ -273,6 +273,6 @@ Semua langkah ada di halaman konten, dan langkah berikutnya selalu di bagian ata
 4. Centang checklist setelah memastikan isinya, lalu klik **Simpan checklist**. Kalau videonya perlu diperbaiki, isi catatan lalu klik **Minta revisi**. Konten kembali ke Produksi dan checklist dikosongkan.
 5. Setelah checklist lengkap, periksa waktu tayang yang disarankan lalu klik **Simpan jadwal**. Sarannya Selasa, Kamis, atau Sabtu pukul 19.00 WIB berikutnya yang masih kosong. Itu tebakan awal, bukan hasil data Anda.
 6. Ikuti langkah **Jadwalkan di TikTok Studio**. AFFIX tidak mengunggah ke TikTok. Kalau batal, isi alasan lalu klik **Batalkan jadwal**, dan batalkan juga di TikTok Studio.
-7. Setelah videonya tayang, buka videonya di browser, salin alamatnya, lalu tempel di **Tautan video**. Tautan pendek seperti `vt.tiktok.com` ditolak. Periksa waktunya juga, karena tautan dan waktu tidak bisa diubah setelah disimpan.
+7. Setelah videonya tayang, buka videonya di browser, salin alamatnya, lalu tempel di **Tautan video**. Tautan pendek seperti `vt.tiktok.com` ditolak. Waktu di masa depan atau sebelum kontennya dibuat di AFFIX juga ditolak. Periksa keduanya, karena tautan dan waktu tidak bisa diubah setelah disimpan.
 
 **Kalender** menampilkan jadwal dan video tayang per minggu. **Arsipkan konten** dipakai untuk konten yang batal dibuat dan tidak bisa dikembalikan. **Riwayat status** di bagian bawah menyimpan setiap perubahan beserta alasan dan catatan revisinya.

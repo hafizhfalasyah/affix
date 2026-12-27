@@ -65,7 +65,13 @@ impl<'a> Owner<'a> {
 async fn content(status: ContentStatus) -> laravel::Result<Content> {
     let planned_at = (status == ContentStatus::Scheduled).then(|| time("2026-12-24T02:00:00Z"));
 
-    create!(Content::factory() { status, mode: Mode::Manual, planned_at }).await
+    create!(Content::factory() {
+        status,
+        mode: Mode::Manual,
+        planned_at,
+        created_at: time("2026-12-22T03:00:00Z"),
+    })
+    .await
 }
 
 async fn status(content: &Content) -> laravel::Result<ContentStatus> {
@@ -289,15 +295,23 @@ async fn a_wrong_link_or_time_is_refused_beside_its_field(app: Application) -> l
             .assert_invalid_messages(&[("tiktok_url", message)]);
     }
 
-    owner
-        .post(
-            &content,
-            "publication",
-            json!({ "tiktok_url": "https://www.tiktok.com/@contoh/video/2", "published_at": "2026-12-24T10:01" }),
-        )
-        .await
-        .assert_valid(&["tiktok_url"])
-        .assert_invalid_messages(&[("published_at", "Waktu tayang tidak boleh di masa depan.")]);
+    for (published_at, message) in [
+        ("2026-12-24T10:01", "Waktu tayang tidak boleh di masa depan."),
+        (
+            "0026-12-24T09:00",
+            "Waktu tayang tidak boleh sebelum konten ini dibuat. Periksa tanggal dan tahunnya.",
+        ),
+    ] {
+        owner
+            .post(
+                &content,
+                "publication",
+                json!({ "tiktok_url": "https://www.tiktok.com/@contoh/video/2", "published_at": published_at }),
+            )
+            .await
+            .assert_valid(&["tiktok_url"])
+            .assert_invalid_messages(&[("published_at", message)]);
+    }
     assert_eq!(status(&content).await?, ContentStatus::Scheduled);
 
     Ok(())

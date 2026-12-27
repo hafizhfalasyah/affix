@@ -14,6 +14,8 @@ use laravel::time::{Timestamp, civil::Date};
 use serde_json::Value;
 
 const NOW: &str = "2026-12-24T03:00:00Z";
+/// When every content of these tests was created. It cannot go live earlier.
+const CREATED: &str = "2026-12-10T03:00:00Z";
 const LINK: &str = "https://www.tiktok.com/@contoh/video/7300000000000000001";
 
 /// The specification's table, written out apart from the code it checks.
@@ -135,6 +137,7 @@ async fn bare(status: ContentStatus) -> laravel::Result<Content> {
         published_at: is_live.then(|| time("2026-12-16T03:00:00Z")),
         tiktok_url: video_id.as_ref().map(|id| format!("https://www.tiktok.com/@contoh/video/{id}")),
         tiktok_video_id: video_id,
+        created_at: time(CREATED),
     })
     .await
 }
@@ -726,7 +729,9 @@ async fn publishing_saves_the_clean_link_and_time(_app: Application) -> laravel:
 }
 
 #[laravel::test]
-async fn a_video_cannot_have_gone_live_in_the_future(app: Application) -> laravel::Result<()> {
+async fn a_video_goes_live_after_its_content_was_created_and_not_in_the_future(
+    app: Application,
+) -> laravel::Result<()> {
     app.travel_to(time(NOW));
 
     let content = ready(ContentStatus::Scheduled).await?;
@@ -741,7 +746,25 @@ async fn a_video_cannot_have_gone_live_in_the_future(app: Application) -> larave
         TransitionError::PublishedAtInFuture,
     )
     .await?;
+    for too_early in ["0026-12-24T02:00:00Z", "2026-12-10T02:59:00Z"] {
+        assert_refused(
+            &content,
+            published_at(too_early),
+            TransitionError::PublishedAtBeforeContent,
+        )
+        .await?;
+    }
     transition(content.id, published_at(NOW)).await?;
+
+    let second = ready(ContentStatus::Scheduled).await?;
+    transition(
+        second.id,
+        Action::Publish {
+            tiktok_url: "https://www.tiktok.com/@contoh/video/2".into(),
+            published_at: time(CREATED),
+        },
+    )
+    .await?;
 
     Ok(())
 }
