@@ -1,9 +1,10 @@
 use app::http::handlers::products;
 use app::models::{MediaFile, MediaKind, Product, User};
+use app::testing::{committing_app, stop_waiting_request, stored_files};
+use laravel::db;
 use laravel::http::client::Attachment;
 use laravel::model::create;
 use laravel::storage;
-use laravel::stream::TryStreamExt;
 use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
 
@@ -21,10 +22,6 @@ async fn upload(app: &Application, owner: &User, product: &Product, photos: Vec<
     }
 
     request.await
-}
-
-async fn stored_files() -> laravel::Result<Vec<String>> {
-    storage::all_files("")?.try_collect().await
 }
 
 fn png(name: &str) -> Attachment {
@@ -137,6 +134,34 @@ async fn a_product_holds_at_most_eight_photos(app: Application) -> laravel::Resu
     app.assert_database_count("media_files", 8).await;
 
     Ok(())
+}
+
+#[laravel::test]
+async fn a_stopped_upload_leaves_nothing(_app: Application) -> laravel::Result<()> {
+    let app = committing_app().await?;
+
+    app.scope(async || {
+        let _disk = storage::fake("local")?;
+        let owner = User::factory().create().await?;
+        let product = Product::factory().create().await?;
+        let mut lock = db::begin().await?;
+        lock.scope(async |_| Product::lock(product.id).await).await?;
+
+        let stopped = stop_waiting_request(upload(&app, &owner, &product, vec![png("foto.png")]), lock).await;
+        let rows = product.media_files().count().await;
+
+        // Nothing rolls these rows back, and deleting the product deletes its photos...
+        product.delete().await?;
+        owner.delete().await?;
+
+        let (during, left) = stopped?;
+        assert_eq!(during.len(), 1);
+        assert!(left.is_empty(), "the stopped upload left {left:?}");
+        assert_eq!(rows?, 0);
+
+        Ok(())
+    })
+    .await
 }
 
 #[laravel::test]

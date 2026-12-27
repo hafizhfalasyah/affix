@@ -1,3 +1,5 @@
+use laravel::time::Timestamp;
+use laravel::time::civil::DateTime;
 use laravel::validation::InvalidInput;
 
 use crate::domain::ai_requests::AiRequestError;
@@ -10,9 +12,20 @@ pub mod ai_tests;
 pub mod brief_hooks;
 pub mod brief_requests;
 pub mod briefs;
+pub mod calendar;
+pub mod content_archives;
+pub mod content_checks;
+pub mod content_modes;
+pub mod content_productions;
+pub mod content_publications;
 pub mod content_rejections;
+pub mod content_reviews;
+pub mod content_revisions;
+pub mod content_schedule_cancellations;
+pub mod content_schedules;
 pub mod content_selections;
 pub mod contents;
+pub mod final_videos;
 pub mod home;
 pub mod ideas;
 pub mod product_archives;
@@ -22,8 +35,13 @@ pub mod sessions;
 pub mod settings;
 pub mod trend_references;
 
-/// Show why the domain refused beside the field or button that caused it.
+/// Show why the domain refused beside the field or button that caused it. An action the status no longer
+/// allows goes to `status`, because its form is gone once the page shows the new status.
 fn beside_field(field: &str, error: laravel::Error) -> laravel::Error {
+    let field = match error.downcast_ref() {
+        Some(TransitionError::NotAllowed { .. }) => "status",
+        _ => field,
+    };
     let refusal = error
         .downcast_ref::<AiRequestError>()
         .map(ToString::to_string)
@@ -37,5 +55,19 @@ fn beside_field(field: &str, error: laravel::Error) -> laravel::Error {
             errors.into()
         }
         None => error,
+    }
+}
+
+/// Read the value of a `datetime-local` input, which the owner fills in WIB.
+fn wib_time(field: &str, text: &str) -> laravel::Result<Timestamp> {
+    let time = DateTime::strptime("%Y-%m-%dT%H:%M", text).and_then(|time| time.in_tz("Asia/Jakarta"));
+
+    match time {
+        Ok(time) => Ok(time.timestamp()),
+        Err(_) => {
+            let mut errors = InvalidInput::new();
+            errors.add(field, "Waktu ini tidak bisa dipakai. Pilih tanggal lain.");
+            Err(errors.into())
+        }
     }
 }

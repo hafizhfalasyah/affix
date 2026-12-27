@@ -62,9 +62,19 @@ pub enum TransitionError {
     #[status(422)]
     ChecksMissing(Vec<&'static str>),
 
-    #[error("Tautan harus berbentuk https://www.tiktok.com/@nama/video/angka.")]
+    #[error("Checklist sudah berubah. Muat ulang halaman, lalu centang lagi.")]
+    #[status(422)]
+    UnknownCheck,
+
+    #[error(
+        "Tautan harus berbentuk https://www.tiktok.com/@nama/video/angka. Buka videonya di browser, lalu salin alamat dari bilah alamat."
+    )]
     #[status(422)]
     InvalidLink,
+
+    #[error("Waktu tayang tidak boleh di masa depan.")]
+    #[status(422)]
+    PublishedAtInFuture,
 
     #[error("Video TikTok ini sudah dipakai konten lain.")]
     #[status(422)]

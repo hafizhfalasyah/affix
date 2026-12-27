@@ -1,12 +1,13 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
-use laravel::http::middleware::LimitUploads;
+use laravel::http::middleware::{LimitUploads, Timeout};
 use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use crate::http::handlers::{
-    ai_request_pastes, ai_request_retries, ai_tests, brief_hooks, brief_requests, briefs, content_rejections,
-    content_selections, contents, home, ideas, product_archives, product_photos, products, sessions, settings,
-    trend_references,
+    ai_request_pastes, ai_request_retries, ai_tests, brief_hooks, brief_requests, briefs, calendar, content_archives,
+    content_checks, content_modes, content_productions, content_publications, content_rejections, content_reviews,
+    content_revisions, content_schedule_cancellations, content_schedules, content_selections, contents, final_videos,
+    home, ideas, product_archives, product_photos, products, sessions, settings, trend_references,
 };
 use crate::http::middleware::redirect_guests_from_unknown_urls;
 
@@ -36,10 +37,33 @@ pub fn routes(route: &mut Router) {
 
         route.get("/ideas", ideas::index);
         route.post("/ideas", ideas::store);
+        route.get("/contents", contents::index);
         route.get("/contents/{content}", contents::show);
         route.post("/contents/{content}/selection", content_selections::store);
         route.post("/contents/{content}/rejection", content_rejections::store);
         route.delete("/contents/{content}/rejection", content_rejections::destroy);
+
+        route.put("/contents/{content}/mode", content_modes::update);
+        route.post("/contents/{content}/production", content_productions::store);
+        route.post("/contents/{content}/review", content_reviews::store);
+        route.put("/contents/{content}/checks", content_checks::update);
+        route.post("/contents/{content}/revisions", content_revisions::store);
+        route.post("/contents/{content}/schedule", content_schedules::store);
+        // By POST, because a DELETE would carry the reason in the URL...
+        route.post(
+            "/contents/{content}/schedule-cancellations",
+            content_schedule_cancellations::store,
+        );
+        route.post("/contents/{content}/publication", content_publications::store);
+        route.post("/contents/{content}/archive", content_archives::store);
+
+        // One video of 500 MB, plus the form around it...
+        route
+            .post("/contents/{content}/final-videos", final_videos::store)
+            .middleware(LimitUploads::megabytes(501))
+            .middleware(Timeout::after(10.minutes()));
+        route.get("/final-videos/{media_file}", final_videos::show);
+        route.get("/calendar", calendar::index);
 
         route.post("/contents/{content}/brief-requests", brief_requests::store);
         route.put("/contents/{content}/hook", brief_hooks::update);

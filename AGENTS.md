@@ -6,14 +6,14 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 
 - `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
 - `src/routes/` — Route definitions (`web.rs`).
-- `src/domain/` — Business rules, without HTTP or external calls. `content_status/` is the only writer of `contents.status`, `ideas.rs` the only creator of `contents`, `brief/` the only creator of `briefs`, and `ai_requests.rs` the only writer of `ai_requests`.
+- `src/domain/` — Business rules, without HTTP or external calls. `content_status/` is the only writer of `contents.status`, `ideas.rs` the only creator of `contents`, `brief/` the only creator of `briefs`, and `ai_requests.rs` the only writer of `ai_requests`. `slots.rs` suggests the next free publishing time.
 - `src/ai/mod.rs` — The application's HTTP client, which gives Gemini calls 2 minutes instead of the default 30 seconds.
 - `src/ai/agents/` — AI agents: instructions and typed output, one file per agent. `mod.rs` holds the prompt data they share.
 - `src/jobs/` — Queued jobs. `run_ai_request.rs` is the only caller of the text AI.
 - `src/http/handlers/` — Request handlers organized by resource.
 - `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
 - `src/models/` — Database models, their enums, and factories. `labels.rs` holds every Indonesian enum label.
-- `src/services/` — External systems and files. `media_storage.rs` stores and deletes uploads on the private disk.
+- `src/services/` — External systems and files. `media_storage.rs` stores uploads on the private disk together with their database rows, and deletes them.
 - `src/config/` — Application configuration structs.
 - `src/console/` — Console commands.
 - `database/migrations/` — Database migrations.

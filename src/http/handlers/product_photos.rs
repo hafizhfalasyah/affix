@@ -1,4 +1,3 @@
-use laravel::db;
 use laravel::http::UploadedFile;
 use laravel::inertia;
 use laravel::model::create;
@@ -8,7 +7,7 @@ use laravel::validation::invalid;
 
 use crate::http::handlers::products;
 use crate::models::{MediaFile, MediaKind, Product};
-use crate::services::media_storage;
+use crate::services::media_storage::{self, StoredFile};
 
 const MAX_PHOTOS: usize = 8;
 
@@ -25,15 +24,11 @@ pub struct NewPhotos {
 }
 
 pub async fn store(product: Product, Valid(form): Valid<NewPhotos>) -> laravel::Result<Redirect> {
-    let paths = media_storage::store(&form.photos).await?;
+    let added = form.photos.len();
+    let product_id = product.id;
 
-    if let Err(error) = add(product.id, &form.photos, &paths).await {
-        media_storage::delete(&paths).await;
-
-        return Err(error);
-    }
-
-    inertia::flash("notice", format!("{} foto ditambahkan.", paths.len()))?;
+    media_storage::store(form.photos, move |photos| add(product_id, photos)).await?;
+    inertia::flash("notice", format!("{added} foto ditambahkan."))?;
 
     Ok(redirect!(products::edit, &product))
 }
@@ -57,34 +52,31 @@ pub async fn destroy(photo: MediaFile) -> laravel::Result<Redirect> {
     Ok(Redirect::back())
 }
 
-async fn add(product_id: u64, photos: &[UploadedFile], paths: &[String]) -> laravel::Result<()> {
-    db::transaction(async |_| {
-        let product = Product::find_locked(product_id).await?;
-        let stored = product
-            .media_files()
-            .filter(MediaFile::kind.eq(MediaKind::ProductPhoto))
-            .count()
-            .await?;
+async fn add(product_id: u64, photos: Vec<StoredFile>) -> laravel::Result<()> {
+    let product = Product::find_locked(product_id).await?;
+    let stored = product
+        .media_files()
+        .filter(MediaFile::kind.eq(MediaKind::ProductPhoto))
+        .count()
+        .await?;
 
-        if usize::try_from(stored)? + photos.len() > MAX_PHOTOS {
-            invalid!(photos => format!("Produk ini sudah punya {stored} foto. Maksimal {MAX_PHOTOS} foto."));
-        }
+    if usize::try_from(stored)? + photos.len() > MAX_PHOTOS {
+        invalid!(photos => format!("Produk ini sudah punya {stored} foto. Maksimal {MAX_PHOTOS} foto."));
+    }
 
-        for (photo, path) in photos.iter().zip(paths) {
-            create!(MediaFile {
-                product: &product,
-                kind: MediaKind::ProductPhoto,
-                path,
-                original_name: photo.client_name(),
-                mime: photo.content_type().or_abort(422)?,
-                size_bytes: i64::try_from(photo.size())?,
-            })
-            .await?;
-        }
+    for photo in photos {
+        create!(MediaFile {
+            product: &product,
+            kind: MediaKind::ProductPhoto,
+            path: photo.path,
+            original_name: photo.name,
+            mime: photo.mime,
+            size_bytes: photo.size_bytes,
+        })
+        .await?;
+    }
 
-        Ok(())
-    })
-    .await
+    Ok(())
 }
 
 /// Other media of the same table are not reachable through these routes.

@@ -1,11 +1,12 @@
 import { Form, Head, useForm } from '@inertiajs/react';
-import { type ChangeEvent, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { type MaterialOption, type Product, ProductForm } from '@/components/products/product-form';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ExternalLink } from '@/components/ui/external-link';
 import { FieldError } from '@/components/ui/field-error';
+import { FilePicker } from '@/components/ui/file-picker';
 import { FormSection } from '@/components/ui/form-section';
 import { PageHeader } from '@/components/ui/page-header';
 import { AppLayout } from '@/layouts/app-layout';
@@ -46,14 +47,10 @@ function Photos({ productId, photos }: { productId: number; photos: Photo[] }) {
     const { transform, post, processing, progress } = useForm<{ photos: File[] }>({ photos: [] });
     const room = MAX_PHOTOS - photos.length;
 
-    const upload = (event: ChangeEvent<HTMLInputElement>) => {
-        const files = [...(event.target.files ?? [])];
-        // Without this, choosing the same file again would not count as a change...
-        event.target.value = '';
-
+    const upload = (files: File[]) => {
         const found = findProblems(files, room);
         setProblems(found);
-        if (files.length === 0 || found.length > 0) {
+        if (found.length > 0) {
             return;
         }
 
@@ -105,21 +102,16 @@ function Photos({ productId, photos }: { productId: number; photos: Photo[] }) {
                 </ul>
             )}
             {room > 0 && (
-                <label
-                    aria-disabled={processing}
-                    className="flex min-h-14 cursor-pointer items-center self-start rounded-control border border-muted px-6 font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink aria-disabled:cursor-progress aria-disabled:opacity-60"
+                <FilePicker
+                    multiple
+                    accept={PHOTO_TYPES.join()}
+                    uploading={processing}
+                    percentage={progress?.percentage}
+                    errorId="photos-error"
+                    onPick={upload}
                 >
-                    <input
-                        type="file"
-                        multiple
-                        accept={PHOTO_TYPES.join()}
-                        disabled={processing}
-                        aria-describedby="photos-error"
-                        onChange={upload}
-                        className="sr-only"
-                    />
-                    {processing ? `Mengunggah… ${progress?.percentage ?? 0}%` : 'Pilih foto'}
-                </label>
+                    Pilih foto
+                </FilePicker>
             )}
             <div id="photos-error" className="flex flex-col gap-2 empty:hidden">
                 {problems.map((problem) => (

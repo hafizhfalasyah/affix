@@ -1,14 +1,20 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { type FormEvent, useRef } from 'react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { useEffect, useRef } from 'react';
 
 import type { AiRequest } from '@/components/ai/ai-request-status';
 import { BriefPanel, type BriefPanelProps } from '@/components/briefs/brief-panel';
 import type { Brief } from '@/components/briefs/brief-view';
-import { Button, ButtonLink } from '@/components/ui/button';
+import { FinalVideo, type Video } from '@/components/contents/final-video';
+import { ReasonForm } from '@/components/contents/reason-form';
+import { type Check, ReviewPanel } from '@/components/contents/review-panel';
+import { SchedulePanel } from '@/components/contents/schedule-panel';
+import { Act, ChangeMode, type ModeOption, Reopen, Select } from '@/components/contents/status-actions';
+import { type StatusChange, StatusHistory } from '@/components/contents/status-history';
+import { ButtonLink } from '@/components/ui/button';
+import { ExternalLink } from '@/components/ui/external-link';
 import { FieldError } from '@/components/ui/field-error';
 import { FormSection } from '@/components/ui/form-section';
 import { PageHeader } from '@/components/ui/page-header';
-import { TextArea } from '@/components/ui/text-area';
 import { AppLayout } from '@/layouts/app-layout';
 import { formatDateTime } from '@/lib/date';
 import { formatNumber, formatRupiah } from '@/lib/rupiah';
@@ -27,6 +33,9 @@ interface Content {
     score: number;
     product_id: number;
     product_name: string;
+    planned_at: string | null;
+    published_at: string | null;
+    tiktok_url: string | null;
 }
 
 interface Breakdown {
@@ -42,12 +51,6 @@ interface Basis {
     sold_count: number | null;
     rating: string | null;
     material_label: string;
-}
-
-interface ModeOption {
-    value: string;
-    label: string;
-    locked_reason: string | null;
 }
 
 interface AvailableAction {
@@ -72,15 +75,14 @@ interface Props {
     mode_options: ModeOption[];
     brief: Brief | null;
     versions: Version[];
+    video: Video | null;
+    checks: Check[];
+    suggested_slot: string | null;
+    history: StatusChange[];
     can_change_brief: boolean;
     material_warning: string | null;
     draft_problems: BriefPanelProps['draftProblems'];
     brief_request: AiRequest | null;
-}
-
-interface ActionProps {
-    contentId: number;
-    onDone: () => void;
 }
 
 const textLink = 'font-semibold underline underline-offset-4 wrap-anywhere';
@@ -164,101 +166,6 @@ function Score({ total, breakdown, basis }: { total: number; breakdown: Breakdow
     );
 }
 
-function Select({ contentId, modes, onDone }: ActionProps & { modes: ModeOption[] }) {
-    const { data, setData, post, processing, errors } = useForm({ mode: 'manual' });
-
-    const select = (event: FormEvent) => {
-        event.preventDefault();
-        post(`/contents/${contentId}/selection`, { onSuccess: onDone });
-    };
-
-    return (
-        <form onSubmit={select} noValidate className="flex flex-col items-start gap-6">
-            <fieldset aria-describedby="mode-error" className="flex flex-col gap-1">
-                <legend className="mb-1 font-semibold">Cara membuat videonya</legend>
-                {modes.map(({ value, label, locked_reason }) => (
-                    <label
-                        key={value}
-                        className={`flex min-h-11 gap-4 py-2.5 ${locked_reason ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-                    >
-                        <input
-                            type="radio"
-                            name="mode"
-                            value={value}
-                            checked={data.mode === value}
-                            disabled={locked_reason !== null}
-                            aria-invalid={errors.mode !== undefined}
-                            onChange={() => setData('mode', value)}
-                            className="mt-0.5 size-5 shrink-0 accent-ink"
-                        />
-                        <span>
-                            <span className="font-semibold">{label}</span>
-                            <span className="block text-sm text-muted">
-                                {locked_reason ?? 'Anda merekam sendiri dengan ponsel.'}
-                            </span>
-                        </span>
-                    </label>
-                ))}
-                <FieldError id="mode-error">{errors.mode}</FieldError>
-            </fieldset>
-            <Button type="submit" disabled={processing}>
-                {processing ? 'Memilih…' : 'Pilih ide'}
-            </Button>
-        </form>
-    );
-}
-
-function Reject({ contentId }: { contentId: number }) {
-    const { data, setData, post, processing, errors } = useForm({ reason: '' });
-
-    const reject = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        post(`/contents/${contentId}/rejection`, {
-            preserveScroll: 'errors',
-            onError: () => form.querySelector<HTMLElement>('#reason')?.focus(),
-        });
-    };
-
-    return (
-        <form onSubmit={reject} noValidate className="flex flex-col gap-6">
-            <TextArea
-                id="reason"
-                label="Alasan"
-                hint="Contoh: sulit direkam sendirian."
-                required
-                maxLength={1000}
-                value={data.reason}
-                error={errors.reason}
-                onChange={(event) => setData('reason', event.target.value)}
-            />
-            <div>
-                <Button variant="plain" type="submit" disabled={processing}>
-                    {processing ? 'Menolak…' : 'Tolak ide'}
-                </Button>
-            </div>
-        </form>
-    );
-}
-
-function Reopen({ contentId, onDone }: ActionProps) {
-    const { delete: destroy, processing, ...form } = useForm({});
-    const errors: Record<string, string | undefined> = form.errors;
-
-    return (
-        <div className="flex flex-col items-start gap-2">
-            <Button
-                type="button"
-                disabled={processing}
-                onClick={() => destroy(`/contents/${contentId}/rejection`, { onSuccess: onDone })}
-            >
-                {processing ? 'Mengembalikan…' : 'Kembalikan ke Ide'}
-            </Button>
-            <FieldError>{errors.content}</FieldError>
-        </div>
-    );
-}
-
 function Versions({ versions }: { versions: Version[] }) {
     return (
         <FormSection
@@ -292,17 +199,33 @@ export default function Show({
     mode_options,
     brief,
     versions,
+    video,
+    checks,
+    suggested_slot,
+    history,
     can_change_brief,
     material_warning,
     draft_problems,
     brief_request,
 }: Props) {
     const statusRef = useRef<HTMLParagraphElement>(null);
-    const selectAction = actions.find(({ action }) => action === 'select');
-    const can = (name: string) => actions.some(({ action }) => action === name);
+    const { errors } = usePage().props;
+    const find = (name: string) => actions.find(({ action }) => action === name);
+    const selectAction = find('select');
+    const produce = find('start_production');
+    const submit = find('submit_for_review');
+    const otherMode = mode_options.find(({ label }) => label !== content.mode_label);
+    const isIdea = ['idea', 'rejected'].includes(content.status);
+    const url = `/contents/${content.id}`;
 
     // The form that was submitted disappears with the old status...
     const focusStatus = () => statusRef.current?.focus();
+
+    useEffect(() => {
+        if (errors.status) {
+            statusRef.current?.focus();
+        }
+    }, [errors]);
 
     return (
         <div data-solid-bar className="flex flex-col gap-10 px-5 pt-20 pb-20 md:px-10 md:pt-32">
@@ -313,12 +236,75 @@ export default function Show({
                 <p ref={statusRef} tabIndex={-1} className="font-semibold outline-none">
                     Status: {content.status_label}
                 </p>
-                <ButtonLink variant="plain" href="/ideas">
-                    Lihat semua ide
+                <FieldError>{errors.status}</FieldError>
+                <ButtonLink variant="plain" href={isIdea ? '/ideas' : '/contents'}>
+                    {isIdea ? 'Lihat semua ide' : 'Lihat semua konten'}
                 </ButtonLink>
             </div>
 
             <div>
+                {produce && (
+                    <FormSection title="Produksi" about="Mulai setelah bahan rekamannya ada di tangan Anda.">
+                        {produce.locked_reason ? (
+                            <p>
+                                {produce.locked_reason}{' '}
+                                <Link href={`/products/${content.product_id}/edit`} className={textLink}>
+                                    Buka halaman produk
+                                </Link>
+                            </p>
+                        ) : (
+                            <Act
+                                url={`${url}/production`}
+                                label="Mulai produksi"
+                                acting="Memulai…"
+                                onDone={focusStatus}
+                            />
+                        )}
+                    </FormSection>
+                )}
+                {submit && !submit.locked_reason && (
+                    <FormSection title="Review" about="Lanjut kalau video di bawah sudah versi yang ingin ditayangkan.">
+                        <Act
+                            url={`${url}/review`}
+                            label="Lanjut ke Review"
+                            acting="Melanjutkan…"
+                            onDone={focusStatus}
+                        />
+                    </FormSection>
+                )}
+                {suggested_slot && (
+                    <ReviewPanel
+                        contentId={content.id}
+                        checks={checks}
+                        suggestedSlot={suggested_slot}
+                        onScheduled={focusStatus}
+                    />
+                )}
+                {content.status === 'scheduled' && content.planned_at && (
+                    <SchedulePanel
+                        contentId={content.id}
+                        productName={content.product_name}
+                        plannedAt={content.planned_at}
+                        caption={brief?.copy_text.caption}
+                        onPublished={focusStatus}
+                    />
+                )}
+                {content.tiktok_url && content.published_at && (
+                    <FormSection title="Tayang" about="Tautan dan waktu ini tidak bisa diubah.">
+                        <div className="flex flex-col items-start gap-2">
+                            <p className="text-lead font-semibold">{formatDateTime(content.published_at)}</p>
+                            <ExternalLink href={content.tiktok_url}>Buka di TikTok</ExternalLink>
+                        </div>
+                    </FormSection>
+                )}
+                {(video || submit) && (
+                    <FinalVideo
+                        contentId={content.id}
+                        video={video}
+                        canUpload={submit !== undefined}
+                        onDone={focusStatus}
+                    />
+                )}
                 {(brief || can_change_brief) && (
                     <BriefPanel
                         contentId={content.id}
@@ -340,17 +326,72 @@ export default function Show({
                         )}
                     </FormSection>
                 )}
-                {can('reject') && (
+                {find('reject') && (
                     <FormSection title="Tolak" about="Ide yang ditolak bisa dikembalikan lagi.">
-                        <Reject contentId={content.id} />
+                        <ReasonForm
+                            action={`${url}/rejection`}
+                            hint="Contoh: sulit direkam sendirian."
+                            submit="Tolak ide"
+                            submitting="Menolak…"
+                        />
                     </FormSection>
                 )}
-                {can('reopen') && (
+                {find('reopen') && (
                     <FormSection title="Kembalikan" about="Ide ini kembali ke daftar yang menunggu.">
                         <Reopen contentId={content.id} onDone={focusStatus} />
                     </FormSection>
                 )}
+                {find('revise') && (
+                    <FormSection
+                        title="Minta revisi"
+                        about="Konten kembali ke Produksi supaya videonya bisa diganti. Checklist dikosongkan."
+                    >
+                        <ReasonForm
+                            action={`${url}/revisions`}
+                            field="note"
+                            label="Catatan revisi"
+                            hint="Contoh: hook belum terbaca di 3 detik pertama."
+                            submit="Minta revisi"
+                            submitting="Mengirim…"
+                            onDone={focusStatus}
+                        />
+                    </FormSection>
+                )}
+                {find('cancel_schedule') && (
+                    <FormSection
+                        title="Batalkan jadwal"
+                        about="Konten kembali ke Review. Batalkan juga jadwalnya di TikTok Studio."
+                    >
+                        <ReasonForm
+                            action={`${url}/schedule-cancellations`}
+                            hint="Contoh: stok produk habis."
+                            submit="Batalkan jadwal"
+                            submitting="Membatalkan…"
+                            onDone={focusStatus}
+                        />
+                    </FormSection>
+                )}
+                {find('change_mode') && otherMode && (
+                    <FormSection
+                        title="Ganti mode"
+                        about="Konten kembali ke Terpilih dan brief sekarang tidak dipakai lagi."
+                    >
+                        <ChangeMode contentId={content.id} mode={otherMode} onDone={focusStatus} />
+                    </FormSection>
+                )}
+                {find('archive') && (
+                    <FormSection title="Arsipkan" about="Untuk konten yang batal dibuat. Tidak bisa dikembalikan.">
+                        <ReasonForm
+                            action={`${url}/archive`}
+                            hint="Contoh: produk ditarik penjual."
+                            submit="Arsipkan konten"
+                            submitting="Mengarsipkan…"
+                            onDone={focusStatus}
+                        />
+                    </FormSection>
+                )}
                 {versions.length > 0 && <Versions versions={versions} />}
+                {history.length > 0 && <StatusHistory changes={history} />}
             </div>
         </div>
     );

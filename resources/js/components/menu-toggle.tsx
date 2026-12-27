@@ -14,8 +14,8 @@ const screens: Screen[] = [
     { name: 'Produk', description: 'Fakta, foto, dan komisi tiap produk', href: '/products' },
     { name: 'Riset', description: 'Catatan video yang sedang ramai', href: '/trend-references' },
     { name: 'Ide', description: 'Lima ide per produk, urut skor', href: '/ideas' },
-    { name: 'Konten', description: 'Papan video menurut status' },
-    { name: 'Kalender', description: 'Jadwal dan video tayang per minggu' },
+    { name: 'Konten', description: 'Papan video menurut status', href: '/contents' },
+    { name: 'Kalender', description: 'Jadwal dan video tayang per minggu', href: '/calendar' },
     { name: 'Performa', description: 'Angka tiap video dan perbandingannya' },
     { name: 'Pengaturan', description: 'Sambungan AI dan pemakaiannya hari ini', href: '/settings' },
 ];

@@ -162,13 +162,13 @@ The text field for longer text. It grows with its text up to 24rem, where the br
 ### Field error (`components/ui/field-error.tsx`)
 The icon and announced text under every field, radio group, and upload. Several problems in one field stand on separate lines.
 
-### File picker (`pages/Products/Edit.tsx`)
-A 3.5rem label around a hidden file input, with a `muted` border. During an upload it is disabled and shows the percentage. Errors below name the file.
+### File picker (`components/ui/file-picker.tsx`)
+A 3.5rem label around a hidden file input, with a `muted` border, or as an ink block when the upload is the page's next step. During an upload it is disabled, keeps the focus, and shows the percentage, then "Menyimpan…" while the server stores the file. Errors below name the file.
 
 ### Select field (`components/ui/select-field.tsx`)
 The text field around a native `<select>`, with its own arrow so the edge matches a text field. When the choice may stay empty, the first option names that, such as "Pilih produk" or "Semua produk".
 
-### Radio group (`components/products/product-form.tsx`, `pages/Contents/Show.tsx`)
+### Radio group (`components/products/product-form.tsx`, `components/contents/status-actions.tsx`)
 Native radios in a `fieldset`, each at least 44 px high with a semibold label and one `muted` explanation. A locked choice stays visible but disabled, and its reason replaces the explanation.
 
 ### Filter links (`components/ui/filter-links.tsx`)
@@ -198,7 +198,7 @@ Paper always uses the light colors, without the shell or the page's buttons. A s
 ### AI request status (`components/ai/ai-request-status.tsx`)
 The last AI request in a `role="status"` region: purpose and status in words, the reason and next step when it failed, and the time in WIB. A failure adds the `mark` icon. While pending it reloads the page's data every 2 seconds; after 20 seconds it names `laravel dev` as the likely cause. "Coba lagi", "Salin prompt", and "Simpan jawaban" are `plain`, so the page keeps its one primary button. When a button disappears with its status, focus moves to the region.
 
-### List row (`pages/Products/Index.tsx`, `pages/Ideas/Index.tsx`, `pages/TrendReferences/Index.tsx`)
+### List row (`pages/Products/Index.tsx`, `pages/Ideas/Index.tsx`, `pages/TrendReferences/Index.tsx`, `pages/Contents/Index.tsx`)
 Lists sit on open ground: a `hair` line per row, the name as the link for the whole row, then labelled values. Products add a small photo. No cards and no table header.
 
 ### Pagination (`components/ui/pagination.tsx`)
@@ -208,7 +208,25 @@ Lists sit on open ground: a `hair` line per row, the name as the link for the wh
 Semibold underlined text with the external icon. It opens a new tab and says so to screen readers.
 
 ### Content page (`pages/Contents/Show.tsx`)
-One page for a content in every status: title, angle, and status in words, then form sections for the brief, the plan, the score, the actions, and the brief's versions. The brief shows once an idea is picked, and is read-only from Review on. So far the actions are pick, reject, and reopen. The score is four rows of points out of 25. The AI's reason always shows, and the product values behind the other rows only until the idea is picked. After picking or reopening, the focus moves to the status, because the form disappears. Rejecting returns to Ide.
+One page for a content in every status: title, angle, and status in words, then form sections for the brief, the plan, the score, the actions, and the brief's versions. Once an idea is picked, the next action comes first, right under the status, then the video and the brief, and the steps back stand below the score. Before that, picking and returning an idea stand below the plan and the score, which the owner reads first. A page never has more than one primary button. The brief shows once an idea is picked, and is read-only from Review on. The score is four rows of points out of 25. The AI's reason always shows, and the product values behind the other rows only until the idea is picked. After an action the focus moves to the status, because the form disappears. An action the status no longer allows, such as one from an old tab, is refused in words under the status, which then gets the focus. Rejecting returns to Ide.
+
+### Final video (`components/contents/final-video.tsx`)
+The browser's own player in a 9:16 area 70% of the window high, then the file name, size, and time. A format the browser cannot play says so and names the export that works.
+
+### Review checklist (`components/contents/review-panel.tsx`)
+Native checkboxes, each at least 44 px high, saved together. Unsaved changes are counted in words beside the button. Until every check is saved, the schedule section lists what is missing instead of a form.
+
+### Reason form (`components/contents/reason-form.tsx`)
+One text area and a `plain` button for every step that needs an explanation: reject, revise, cancel the schedule, archive. The typed reason takes the place of a confirm dialog.
+
+### Status history (`components/contents/status-history.tsx`)
+One row per change under a `hair` line: from and to in words, the time in WIB, and the note.
+
+### Content board (`pages/Contents/Index.tsx`)
+One form section per status that has contents, with its count and at most 10 list rows, then a link to the whole status. Empty statuses share one `muted` sentence at the end. Rows inside a section skip the first `hair` line, because the section already draws one.
+
+### Calendar (`pages/Calendar/Index.tsx`)
+Seven rows, Monday to Sunday, instead of seven columns, so long titles fit at 360 px. An empty day says "Kosong". Today is named in words and has a 3 px `mark` bar.
 
 ### Page header (`components/ui/page-header.tsx`)
 A title and one lead sentence.

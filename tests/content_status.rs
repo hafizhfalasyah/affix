@@ -1,5 +1,5 @@
 use app::domain::content_status::{
-    Action, ActionKind, TransitionError, available_actions, required_checks, transition,
+    Action, ActionKind, TransitionError, available_actions, required_checks, save_checks, ticked_checks, transition,
 };
 use app::models::{
     AppSettings, Brief, Content, ContentStatus, ContentStatusLog, Cost, CostKind, Diagnosis, Evaluation,
@@ -632,6 +632,67 @@ async fn scheduling_needs_every_required_check(app: Application) -> laravel::Res
 }
 
 #[laravel::test]
+async fn saving_checks_replaces_the_ticks(_app: Application) -> laravel::Result<()> {
+    let content = bare(ContentStatus::Review).await?;
+    let other = ready(ContentStatus::Review).await?;
+    let checked_at = || {
+        db::table("content_checks")
+            .filter(col("content_id").eq(content.id))
+            .filter(col("check_key").eq("no_face"))
+            .value::<Timestamp>("checked_at")
+    };
+
+    db::table("content_checks")
+        .insert(values! { content_id: content.id, check_key: "no_face", checked_at: time(NOW) })
+        .await?;
+    save_checks(content.id, &["no_face".into(), "original".into(), "original".into()]).await?;
+    let mut ticked = ticked_checks(content.id).await?;
+    ticked.sort();
+    assert_eq!(ticked, ["no_face", "original"]);
+    assert_eq!(checked_at().await?, Some(time(NOW)));
+
+    save_checks(content.id, &["original".into()]).await?;
+    assert_eq!(ticked_checks(content.id).await?, ["original"]);
+    save_checks(content.id, &[]).await?;
+    assert!(ticked_checks(content.id).await?.is_empty());
+    assert_eq!(ticked_checks(other.id).await?.len(), 7);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn unknown_checks_and_other_statuses_are_refused(_app: Application) -> laravel::Result<()> {
+    let content = bare(ContentStatus::Review).await?;
+    let refused = async |id: u64, key: &str, expected: TransitionError| {
+        let error = save_checks(id, &["no_face".into(), key.into()])
+            .await
+            .expect_err("the checks were accepted");
+
+        assert_eq!(error.downcast_ref::<TransitionError>(), Some(&expected), "{error}");
+    };
+
+    // Without AI media, its label is not a check of this content...
+    for key in ["", "lainnya", "ai_label"] {
+        refused(content.id, key, TransitionError::UnknownCheck).await;
+    }
+
+    let scheduled = bare(ContentStatus::Scheduled).await?;
+    refused(
+        scheduled.id,
+        "original",
+        TransitionError::NotAllowed {
+            from: ContentStatus::Scheduled,
+            action: ActionKind::Schedule,
+        },
+    )
+    .await;
+    assert!(ticked_checks(content.id).await?.is_empty());
+    assert!(ticked_checks(scheduled.id).await?.is_empty());
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn the_ai_label_is_required_only_with_ai_media(app: Application) -> laravel::Result<()> {
     app.travel_to(time(NOW));
 
@@ -660,6 +721,27 @@ async fn publishing_saves_the_clean_link_and_time(_app: Application) -> laravel:
     assert_eq!(content.tiktok_url.as_deref(), Some(LINK));
     assert_eq!(content.tiktok_video_id.as_deref(), Some("7300000000000000001"));
     assert_eq!(content.published_at, Some(time("2026-12-24T02:00:00Z")));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_video_cannot_have_gone_live_in_the_future(app: Application) -> laravel::Result<()> {
+    app.travel_to(time(NOW));
+
+    let content = ready(ContentStatus::Scheduled).await?;
+    let published_at = |text: &str| Action::Publish {
+        tiktok_url: LINK.into(),
+        published_at: time(text),
+    };
+
+    assert_refused(
+        &content,
+        published_at("2026-12-24T03:01:00Z"),
+        TransitionError::PublishedAtInFuture,
+    )
+    .await?;
+    transition(content.id, published_at(NOW)).await?;
 
     Ok(())
 }

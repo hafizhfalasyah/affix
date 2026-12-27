@@ -2,7 +2,8 @@ use laravel::config::database::Source;
 use laravel::db::{self, Transaction};
 use laravel::foundation::ApplicationBuilder;
 use laravel::prelude::*;
-use laravel::{Application, task};
+use laravel::stream::TryStreamExt;
+use laravel::{Application, storage, task};
 
 /// Keep the owner's key out of every test. A request that no fake answers ends at a closed local port.
 const AI: [(&str, &str); 5] = [
@@ -81,4 +82,39 @@ pub async fn blocks_another_connection(transaction: &mut Transaction<'_>) -> lar
     }
 
     Ok(false)
+}
+
+/// Drop a request while it waits for a lock `transaction` holds, then release the lock. Returns the
+/// files on the default disk while the request waited, and those left five seconds later at the most.
+pub async fn stop_waiting_request(
+    request: impl Future,
+    mut transaction: Transaction<'_>,
+) -> laravel::Result<(Vec<String>, Vec<String>)> {
+    let (stopped, waited) = task::join!(
+        task::timeout(2.seconds(), request),
+        blocks_another_connection(&mut transaction)
+    );
+    let during = stored_files().await?;
+
+    transaction.rollback().await?;
+    assert!(stopped.is_err(), "the request finished before it could be stopped");
+    assert!(waited?, "the request never waited for the lock");
+
+    let mut left = stored_files().await?;
+
+    for _ in 0..100 {
+        if left.is_empty() {
+            break;
+        }
+
+        task::sleep(50.milliseconds()).await;
+        left = stored_files().await?;
+    }
+
+    Ok((during, left))
+}
+
+/// Every file on the default disk.
+pub async fn stored_files() -> laravel::Result<Vec<String>> {
+    storage::all_files("")?.try_collect().await
 }

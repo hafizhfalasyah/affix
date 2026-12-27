@@ -24,7 +24,7 @@ pub async fn store(content: Content, Valid(form): Valid<Rejection>) -> laravel::
 pub async fn destroy(content: Content) -> laravel::Result<Redirect> {
     transition(content.id, Action::Reopen)
         .await
-        .map_err(|error| beside_field("content", error))?;
+        .map_err(|error| beside_field("status", error))?;
     inertia::flash("notice", "Ide dikembalikan.")?;
 
     Ok(redirect!(contents::show, &content))

@@ -5,7 +5,7 @@ use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::brief::{BriefPayload, problems_for};
-use crate::domain::content_status::{TransitionError, required_checks};
+use crate::domain::content_status::{TransitionError, required_checks, ticked_checks};
 use crate::models::{
     AppSettings, Brief, Content, ContentStatus, ContentStatusLog, Cost, CostKind, Diagnosis, Evaluation,
     MaterialSource, MediaFile, MediaKind, MetricSnapshot, Mode, Product, Verdict,
@@ -234,10 +234,7 @@ async fn check_state(action: ActionKind, content: &Content) -> laravel::Result<(
             }
         }
         ActionKind::Schedule => {
-            let ticked: Vec<String> = db::table("content_checks")
-                .filter(col("content_id").eq(content.id))
-                .pluck("check_key")
-                .await?;
+            let ticked = ticked_checks(content.id).await?;
             let missing: Vec<_> = required_checks(content.uses_ai_media)
                 .filter(|check| !ticked.iter().any(|key| key == check.key))
                 .map(|check| check.text)
@@ -331,6 +328,10 @@ async fn apply(action: Action, to: ContentStatus, content: &mut Content) -> lara
             published_at,
         } => {
             let (url, video_id) = parse_video_link(&tiktok_url).ok_or(TransitionError::InvalidLink)?;
+
+            if published_at.is_future() {
+                return Err(TransitionError::PublishedAtInFuture.into());
+            }
 
             changes = changes
                 .tiktok_url(url)

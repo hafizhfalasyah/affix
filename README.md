@@ -8,8 +8,8 @@ Built with Laravel for Rust, Inertia React, TypeScript, Tailwind, and PostgreSQL
 
 In development, one task at a time. See [`docs/workflow/progress.md`](docs/workflow/progress.md).
 
-- Works now: one owner account, email sign-in, the application shell, Home, and products: facts, commission per order, material source, purchase cost, up to 8 private photos each, archive, and delete. Research keeps notes on popular videos. Ideas asks Gemini for 5 ideas per product, scores them in code, and flags the ones that resemble earlier contents; the owner then picks an idea in manual mode or rejects it with a reason. A picked content gets a filming brief of 7 sections from Gemini, checked against fixed rules in code. The owner can switch its hook, edit it, ask for a new one, open older versions, copy its text, and print it. Settings shows today's AI requests and tests the Gemini connection.
-- In place without screens yet: the database schema and models for metrics, costs, and evaluations; and the later steps of the content status engine, which decides every status change and logs it.
+- Works now: one owner account, email sign-in, the application shell, Home, and products: facts, commission per order, material source, purchase cost, up to 8 private photos each, archive, and delete. Research keeps notes on popular videos. Ideas asks Gemini for 5 ideas per product, scores them in code, and flags the ones that resemble earlier contents; the owner then picks an idea in manual mode or rejects it with a reason. A picked content gets a filming brief of 7 sections from Gemini, checked against fixed rules in code. The owner can switch its hook, edit it, ask for a new one, open older versions, copy its text, and print it. From there the content page leads to publication: start production, upload the final video and play it, tick the 7 review checks, plan a time, follow the steps for TikTok Studio, and paste the video link. Contents lists every picked content by status, and Calendar shows the planned and published videos of one week. AFFIX itself never uploads to TikTok. Settings shows today's AI requests and tests the Gemini connection.
+- In place without screens yet: the database schema and models for metrics, costs, and evaluations, and the evaluation step of the content status engine, which decides every status change and logs it.
 
 ## Setup
 
@@ -39,6 +39,8 @@ Text AI is optional. To use it, set these in `.env` and restart `laravel dev`:
 
 AFFIX tries Gemini's balanced model first, then the cheapest one when the quota is used up, the service is busy, or no answer comes within 2 minutes. Without a key the app still works. A request that Gemini cannot answer can be finished by hand on the Ideas screen or the content page: copy the prompt into another AI chat and paste its answer back. A brief from Gemini that still breaks a rule after a second attempt is kept as a draft to repair in the edit form; a pasted one is refused with the list of its problems. `laravel dev` also runs the queue worker that sends the requests.
 
+A final video is one MP4 or MOV file of at most 500 MB, sent within 10 minutes. An upload that stops halfway is not kept. Replacing a video keeps the earlier file on disk.
+
 After pulling changes, run `laravel migrate` to update the database.
 
 To try the app with sample data, run `laravel db:seed`. It adds 2 products, 3 references, and 4 ideas. It refuses to run outside `APP_ENV=local` or when a product already exists.
@@ -51,8 +53,8 @@ To try the app with sample data, run `laravel db:seed`. It adds 2 products, 3 re
 | `database/migrations/`, `database/seeders/` | Schema and sample data |
 | `resources/` | React pages, components, styles, fonts, and images |
 | `lang/` | Indonesian validation and sign-in messages |
-| `storage/app/private/` | Uploaded photos, private to the app and never committed |
-| `tests/` | Feature, schema, model, status rule, idea score, brief rule, and AI request tests |
+| `storage/app/private/` | Uploaded photos and videos, private to the app and never committed |
+| `tests/` | Feature, schema, model, status rule, idea score, brief rule, publishing slot, and AI request tests |
 | `docs/` | Owner guide, specification, tasks, decisions |
 | `.claude/`, `.agents/`, `.githooks/` | Agent workflow, framework skills, and Git hooks |
 

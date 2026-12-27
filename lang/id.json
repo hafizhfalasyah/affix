@@ -10,6 +10,8 @@
     "The :attribute field must be at least :min characters.": ":Attribute minimal :min karakter.",
     "The :attribute field must be at least :min.": ":Attribute minimal :min.",
     "The :attribute field must be between :min and :max.": ":Attribute harus antara :min dan :max.",
+    "The :attribute field must match the format :format.": "Format :attribute tidak dikenali. Pilih tanggal dan jam.",
+    "The :attribute field must not be greater than 500 MB.": ":Attribute terlalu besar, maksimal 500 MB.",
     "The :attribute field must not be greater than :max bytes.": ":Attribute terlalu panjang, maksimal :max byte.",
     "The :attribute field must not be greater than :max characters.": ":Attribute maksimal :max karakter.",
     "The :attribute field must not be greater than :max kilobytes.": ":Attribute terlalu besar, maksimal :max KB.",
@@ -41,12 +43,16 @@
     "photo": "foto",
     "price": "harga",
     "product": "produk",
+    "publish time": "waktu tayang",
     "purchase price": "harga beli",
     "rating": "penilaian",
     "reason": "alasan",
     "reason it works": "alasan berhasil",
+    "revision note": "catatan revisi",
     "shop name": "nama toko",
     "size chart": "tabel ukuran",
     "sizes": "ukuran",
-    "sold count": "jumlah terjual"
+    "sold count": "jumlah terjual",
+    "video": "video",
+    "video link": "tautan video"
 }

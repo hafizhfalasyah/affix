@@ -1,3 +1,8 @@
+use laravel::db::{self, col, values};
+
+use crate::domain::content_status::{ActionKind, TransitionError};
+use crate::models::{Content, ContentStatus};
+
 /// A statement the owner confirms before a video is scheduled.
 #[derive(Debug)]
 pub struct Check {
@@ -46,4 +51,48 @@ pub fn required_checks(uses_ai_media: bool) -> impl Iterator<Item = &'static Che
     CHECKS
         .iter()
         .filter(move |check| uses_ai_media || check.key != AI_LABEL)
+}
+
+pub async fn ticked_checks(content_id: u64) -> laravel::Result<Vec<String>> {
+    db::table("content_checks")
+        .filter(col("content_id").eq(content_id))
+        .pluck("check_key")
+        .await
+}
+
+/// Replace the ticks of a content in Review. A check that stays ticked keeps its time.
+pub async fn save_checks(content_id: u64, keys: &[String]) -> laravel::Result<()> {
+    db::transaction(async |_| {
+        let content = Content::find_locked(content_id).await?;
+
+        if content.status != ContentStatus::Review {
+            return Err(TransitionError::NotAllowed {
+                from: content.status,
+                action: ActionKind::Schedule,
+            }
+            .into());
+        }
+
+        if !keys
+            .iter()
+            .all(|key| required_checks(content.uses_ai_media).any(|check| check.key == key))
+        {
+            return Err(TransitionError::UnknownCheck.into());
+        }
+
+        db::table("content_checks")
+            .filter(col("content_id").eq(content_id))
+            .filter(col("check_key").is_not_in(keys))
+            .delete()
+            .await?;
+
+        for key in keys {
+            db::table("content_checks")
+                .insert_or_ignore(values! { content_id: content_id, check_key: key })
+                .await?;
+        }
+
+        Ok(())
+    })
+    .await
 }

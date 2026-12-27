@@ -255,7 +255,7 @@ Target user baru bisa butuh waktu sampai satu jam untuk muncul. Susunan menu Tik
 Skor ide yang belum dipilih ikut berubah saat data produk disimpan. Skor ide yang sudah dipilih tetap. Ide dari produk yang diarsipkan tidak ditampilkan sampai produknya dikembalikan.
 
 ### Brief
-1. Buka konten yang sudah dipilih, lalu klik **Buat brief**. Daftar konten belum ada, jadi simpan alamat halamannya di bookmark supaya bisa kembali.
+1. Buka konten yang sudah dipilih, lalu klik **Buat brief**. Semua konten yang sudah dipilih ada di **Konten**, dikelompokkan menurut status.
 2. Tunggu sampai brief muncul. Kalau sah, status konten berubah sendiri dari Terpilih menjadi Brief siap. Klaim hanya boleh memakai data produk yang sudah diisi.
 3. Baca dari **Persiapan** sampai **Upload**. Centang pada adegan hanya penanda saat merekam dan hilang saat halaman dimuat ulang atau brief berganti versi.
 4. Klik **Pakai hook ini** untuk mengganti hook. Gerakan, teks layar, dan narasi adegan 1 ikut diganti. Hook yang terlalu panjang untuk adegan 1 ditolak beserta alasannya.
@@ -263,3 +263,16 @@ Skor ide yang belum dipilih ikut berubah saat data produk disimpan. Skor ide yan
 6. Pakai **Salin narasi**, **Salin caption**, atau **Salin brief lengkap** untuk memindahkan teksnya, dan **Tampilan cetak** lalu **Cetak brief** untuk mencetaknya.
 
 Kalau jawaban AI melanggar aturan dua kali, halaman konten menampilkan masalahnya. Klik **Perbaiki sendiri** untuk membetulkannya di formulir. Kalau sumber bahan produk masih kosong, brief tetap bisa dibuat, tetapi produksi belum bisa dimulai.
+
+### Produksi sampai tayang
+Semua langkah ada di halaman konten, dan langkah berikutnya selalu di bagian atas.
+
+1. Klik **Mulai produksi** setelah brief siap. Kalau tombolnya tidak ada, isi dulu sumber bahan di halaman produk.
+2. Rekam dan sunting videonya, lalu klik **Pilih video**. Berkasnya MP4 atau MOV, paling besar 500 MB, dan harus selesai terkirim dalam 10 menit. Biarkan halamannya terbuka. Unggahan yang terhenti tidak tersimpan, jadi pilih lagi videonya.
+3. Putar videonya di halaman itu, lalu klik **Lanjut ke Review**. Selama Produksi, video bisa diganti dengan **Ganti video**. Berkas lama tetap ada di komputer.
+4. Centang checklist setelah memastikan isinya, lalu klik **Simpan checklist**. Kalau videonya perlu diperbaiki, isi catatan lalu klik **Minta revisi**. Konten kembali ke Produksi dan checklist dikosongkan.
+5. Setelah checklist lengkap, periksa waktu tayang yang disarankan lalu klik **Simpan jadwal**. Sarannya Selasa, Kamis, atau Sabtu pukul 19.00 WIB berikutnya yang masih kosong. Itu tebakan awal, bukan hasil data Anda.
+6. Ikuti langkah **Jadwalkan di TikTok Studio**. AFFIX tidak mengunggah ke TikTok. Kalau batal, isi alasan lalu klik **Batalkan jadwal**, dan batalkan juga di TikTok Studio.
+7. Setelah videonya tayang, buka videonya di browser, salin alamatnya, lalu tempel di **Tautan video**. Tautan pendek seperti `vt.tiktok.com` ditolak. Periksa waktunya juga, karena tautan dan waktu tidak bisa diubah setelah disimpan.
+
+**Kalender** menampilkan jadwal dan video tayang per minggu. **Arsipkan konten** dipakai untuk konten yang batal dibuat dan tidak bisa dikembalikan. **Riwayat status** di bagian bawah menyimpan setiap perubahan beserta alasan dan catatan revisinya.

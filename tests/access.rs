@@ -42,7 +42,10 @@ async fn guests_are_redirected_to_sign_in(app: Application) {
         "/trend-references/create",
         "/trend-references/1/edit",
         "/ideas",
+        "/contents",
         "/contents/1",
+        "/final-videos/1",
+        "/calendar",
         "/contents/1/briefs/create",
         "/briefs/1",
         "/briefs/1/edit",
@@ -58,6 +61,14 @@ async fn guests_are_redirected_to_sign_in(app: Application) {
         "/ideas",
         "/contents/1/selection",
         "/contents/1/rejection",
+        "/contents/1/production",
+        "/contents/1/review",
+        "/contents/1/revisions",
+        "/contents/1/schedule",
+        "/contents/1/schedule-cancellations",
+        "/contents/1/publication",
+        "/contents/1/archive",
+        "/contents/1/final-videos",
         "/contents/1/brief-requests",
         "/contents/1/briefs",
         "/ai-tests",
@@ -75,7 +86,13 @@ async fn guests_are_redirected_to_sign_in(app: Application) {
     ] {
         app.delete(url).await.assert_redirect_to("/sign-in");
     }
-    for url in ["/products/1", "/trend-references/1", "/contents/1/hook"] {
+    for url in [
+        "/products/1",
+        "/trend-references/1",
+        "/contents/1/hook",
+        "/contents/1/mode",
+        "/contents/1/checks",
+    ] {
         app.put(url).await.assert_redirect_to("/sign-in");
     }
 }

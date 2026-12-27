@@ -24,13 +24,14 @@ src/
     idea_score.rs       the score tiers and the score of one idea
     diagnosis.rs
     profit.rs
+    slots.rs            the next free publishing time
     purchase_cost.rs    the only writer of the product form's purchase cost
   http/handlers/        one file per resource
   http/middleware/
   jobs/                 one file per job
   models/               model, enums, relations, factory in one file; labels.rs for all enum labels
   routes/
-  services/             one module per external system: tiktok/, telegram.rs, media_storage.rs
+  services/             one module per external system: tiktok/, telegram.rs; media_storage.rs stores an upload and its rows together
 resources/js/
   pages/<Resource>/     Index.tsx, Show.tsx, Create.tsx, Edit.tsx
   components/ui/        generic primitives, no domain knowledge

@@ -21,8 +21,11 @@ const stages = [
     { name: 'Ide', description: 'AFFIX mengusulkan lima ide dari satu produk. Anda yang memilih.' },
     { name: 'Terpilih', description: 'Ide pilihan Anda masuk antrean dengan mode manual.' },
     { name: 'Brief siap', description: 'Adegan, narasi, teks layar, dan cara merekam tanpa wajah sudah lengkap.' },
-    { name: 'Produksi', description: 'Rekam dengan ponsel, lalu edit di CapCut mengikuti brief.' },
-    { name: 'Review', description: 'Unggah video final, periksa daftarnya, lalu setujui atau minta revisi.' },
+    {
+        name: 'Produksi',
+        description: 'Rekam dengan ponsel, edit di CapCut mengikuti brief, lalu unggah video finalnya.',
+    },
+    { name: 'Review', description: 'Putar videonya, periksa daftarnya, lalu jadwalkan atau minta revisi.' },
     { name: 'Terjadwal', description: 'Jadwalkan di TikTok Studio dan pasang tautan produknya.' },
     { name: 'Tayang', description: 'Tempel tautan video. Tayangan dan suka masuk dari TikTok.' },
     { name: 'Dievaluasi', description: 'Setelah tujuh hari, catat komisi dan satu pelajaran untuk ide berikutnya.' },

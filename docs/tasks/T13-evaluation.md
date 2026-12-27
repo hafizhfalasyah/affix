@@ -10,7 +10,7 @@
 - Store the lessons. `IdeaAgent` and `BriefAgent` already read the latest ones through `lessons` in `ai/agents/mod.rs`.
 - Finish Home with one next step, in this order: paste a live link, due evaluation, review, production, brief, pick an idea, add a product.
 - Replace the status names typed into `pages/Home/Index.tsx` with `ContentStatus::label()` sent as props.
-- Suggest slots from the owner's data after 10 published videos.
+- Suggest slots from the owner's data after 10 published videos. `domain/slots.rs` holds the first guess, and `components/contents/review-panel.tsx` tells the owner it is one.
 - Compare modes, formats, and hooks with the number of videos behind each result.
 - Add one video published 8 days ago with metrics to `samples` in `database/seeders/mod.rs`.
 
