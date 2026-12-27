@@ -81,9 +81,12 @@ async fn ask(request: &AiRequest, model: &str) -> laravel::Result<(Value, Usage)
     }
 }
 
-/// The framework switches providers on these errors, not models, so the job does it.
+/// The framework can only switch providers, not models, so the job does it.
 fn is_worth_another_model(error: &laravel::Error) -> bool {
-    error.is::<RateLimited>() || error.is::<InsufficientCredits>() || error.is::<Overloaded>()
+    error.is::<RateLimited>()
+        || error.is::<InsufficientCredits>()
+        || error.is::<Overloaded>()
+        || error.downcast_ref().is_some_and(client::Error::is_timeout)
 }
 
 impl From<&laravel::Error> for AiFailure {

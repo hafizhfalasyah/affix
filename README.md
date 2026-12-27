@@ -37,7 +37,7 @@ Text AI is optional. To use it, set these in `.env` and restart `laravel dev`:
 | `AI_PROVIDER` | `gemini` |
 | `GEMINI_API_KEY` | A key from [Google AI Studio](https://aistudio.google.com) |
 
-AFFIX tries Gemini's balanced model first, then the cheapest one when the quota is used up or the service is busy. Without a key the app still works. Once the Ideas screen exists, a request that Gemini cannot answer can be finished by hand: copy the prompt into another AI chat and paste its answer back. `laravel dev` also runs the queue worker that sends the requests.
+AFFIX tries Gemini's balanced model first, then the cheapest one when the quota is used up, the service is busy, or no answer comes within 2 minutes. Without a key the app still works. Once the Ideas screen exists, a request that Gemini cannot answer can be finished by hand: copy the prompt into another AI chat and paste its answer back. `laravel dev` also runs the queue worker that sends the requests.
 
 After pulling changes, run `laravel migrate` to update the database.
 

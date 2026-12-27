@@ -133,7 +133,7 @@ impl AiFailure {
                 "Kuota gratis Gemini habis. Periksa sisa kuotanya di AI Studio, atau tunggu sampai kuota terisi lagi."
             }
             Self::Overloaded => "Layanan Gemini sedang sibuk. Coba lagi beberapa menit lagi.",
-            Self::Timeout => "Gemini tidak menjawab dalam 2 menit. Coba lagi.",
+            Self::Timeout => "Gemini terlalu lama tidak menjawab. Coba lagi beberapa menit lagi.",
             Self::Unreachable => "Gemini tidak bisa dihubungi. Periksa sambungan internet, lalu coba lagi.",
             Self::Rejected => "Gemini menolak permintaan ini. Periksa GEMINI_API_KEY di berkas .env, lalu coba lagi.",
             Self::InvalidOutput => "Jawaban Gemini tidak sesuai format, juga setelah diminta ulang. Coba lagi.",

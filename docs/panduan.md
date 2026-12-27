@@ -241,4 +241,4 @@ Target user baru bisa butuh waktu sampai satu jam untuk muncul. Susunan menu Tik
 | Database tidak tersambung | Tekan Win+R, ketik `services.msc`, lalu jalankan layanan PostgreSQL |
 | Push ditolak hook | Baca alasannya di layar. Jangan pakai `--no-verify`. Ketik `/save <tugas>` agar agen menyelesaikannya |
 | Kuota Gemini habis | Tunggu kuota terisi lagi. Mulai T07, permintaan ide juga bisa diselesaikan dengan salin-tempel. Sisa kuota ada di tautan AI Studio pada layar Pengaturan |
-| Permintaan AI terus menunggu | Pastikan `laravel dev` masih berjalan. Program itu yang mengirim permintaannya |
+| Permintaan AI terus menunggu | Pastikan `laravel dev` masih berjalan. Program itu yang mengirim permintaannya. Saat Gemini padat, tunggu sampai 4 menit: setelah 2 menit tanpa jawaban, AFFIX mencoba model yang lebih ringan |

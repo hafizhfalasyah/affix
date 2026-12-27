@@ -3,14 +3,13 @@ use std::net::{Shutdown, TcpListener};
 use std::thread;
 use std::time::Duration;
 
-use app::ai::agents::idea_agent::IdeaAgent;
 use app::domain::ai_requests::{self, AiRequestError};
 use app::jobs::RunAiRequest;
 use app::models::{AiFailure, AiPurpose, AiRequest, AiRequestStatus, Content, Product};
 use app::testing::{blocks_another_connection, committing_app};
-use laravel::ai::Agent;
 use laravel::db;
-use laravel::http::client;
+use laravel::foundation::ApplicationBuilder;
+use laravel::http::client::{self, Client};
 use laravel::model::create;
 use laravel::queue;
 use laravel::task;
@@ -160,38 +159,17 @@ async fn an_answer_that_stays_invalid_is_refused(_app: Application) -> laravel::
     Ok(())
 }
 
-fn app_with_a_silent_provider() -> Application {
-    // The listener accepts connections in its backlog and never answers them...
-    let listener = TcpListener::bind("127.0.0.1:0").expect("a free port");
-    let address = listener.local_addr().expect("the listener has an address");
-    std::mem::forget(listener);
-
-    app::testing::configure()
-        .with_env("GEMINI_URL", format!("http://{address}"))
-        .create()
-}
-
-#[laravel::test(app = app_with_a_silent_provider)]
-async fn a_provider_that_never_answers_is_a_timeout(_app: Application) {
-    let error = IdeaAgent
-        .prompt("data produk")
-        .timeout(300.milliseconds())
-        .await
-        .expect_err("nothing answers");
-
-    assert_eq!(AiFailure::from(&error), AiFailure::Timeout);
-}
-
-fn app_with_a_slow_provider() -> Application {
+/// A provider on a local port that ignores its first calls and answers the next one after a delay.
+fn provider(ignored: usize, delay: Duration, text: String) -> ApplicationBuilder {
     let listener = TcpListener::bind("127.0.0.1:0").expect("a free port");
     let address = listener.local_addr().expect("the listener has an address");
 
     thread::spawn(move || {
+        let _open: Vec<_> = listener.incoming().take(ignored).collect();
         let (mut connection, _) = listener.accept().expect("a connection");
-        let body = answer("siap").to_string();
+        let body = answer(text).to_string();
 
-        // Longer than the 30 seconds the HTTP client waits by default...
-        thread::sleep(Duration::from_secs(31));
+        thread::sleep(delay);
         write!(
             connection,
             "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\n\r\n{body}",
@@ -203,9 +181,50 @@ fn app_with_a_slow_provider() -> Application {
         let _ = std::io::copy(&mut connection, &mut std::io::sink());
     });
 
-    app::testing::configure()
-        .with_env("GEMINI_URL", format!("http://{address}"))
-        .create()
+    app::testing::configure().with_env("GEMINI_URL", format!("http://{address}"))
+}
+
+/// Give up on a model after a second instead of two minutes.
+fn impatient(app: ApplicationBuilder) -> Application {
+    app.with_services(|app| {
+        app.instance(Client::new().before_sending(|request| request.timeout(1.second())));
+    })
+    .create()
+}
+
+fn app_with_a_silent_model() -> Application {
+    impatient(provider(1, Duration::ZERO, ideas(5, 20).to_string()))
+}
+
+#[laravel::test(app = app_with_a_silent_model)]
+async fn a_model_that_never_answers_is_followed_by_the_cheapest(_app: Application) -> laravel::Result<()> {
+    let request = run_ideas().await?;
+
+    assert_eq!(request.error, None);
+    assert_eq!(request.status, AiRequestStatus::Succeeded);
+    assert_eq!(request.model.as_deref(), Some(CHEAPEST));
+
+    Ok(())
+}
+
+fn app_with_a_silent_provider() -> Application {
+    impatient(provider(2, Duration::ZERO, ideas(5, 20).to_string()))
+}
+
+#[laravel::test(app = app_with_a_silent_provider)]
+async fn a_provider_that_never_answers_is_a_timeout(_app: Application) -> laravel::Result<()> {
+    let request = run_ideas().await?;
+
+    assert_eq!(request.status, AiRequestStatus::Failed);
+    assert_eq!(request.error, Some(AiFailure::Timeout));
+    assert_eq!(request.model.as_deref(), Some(CHEAPEST));
+
+    Ok(())
+}
+
+fn app_with_a_slow_provider() -> Application {
+    // Longer than the 30 seconds the HTTP client waits by default...
+    provider(0, Duration::from_secs(31), "siap".to_owned()).create()
 }
 
 #[laravel::test(app = app_with_a_slow_provider)]
