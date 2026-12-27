@@ -124,7 +124,12 @@ async fn a_picked_content_goes_live(app: Application) -> laravel::Result<()> {
     done(owner.post(&content, "review", json!({})).await);
 
     let keys: Vec<_> = required_checks(false).map(|check| check.key).collect();
-    done(owner.put(&content, "checks", json!({ "checks": keys })).await);
+    let video = content.media_files().first_or_fail().await?;
+    done(
+        owner
+            .put(&content, "checks", json!({ "video_id": video.id, "checks": keys }))
+            .await,
+    );
     owner
         .page(&content)
         .await
@@ -200,6 +205,7 @@ async fn production_and_review_say_what_is_missing(app: Application) -> laravel:
 async fn a_schedule_needs_a_complete_checklist_and_a_future_time(app: Application) -> laravel::Result<()> {
     let owner = Owner::new(&app).await?;
     let content = content(ContentStatus::Review).await?;
+    let video = create!(MediaFile::factory() { content: &content }).await?;
     let schedule = async |planned_at: &str, message: &str| {
         owner
             .post(&content, "schedule", json!({ "planned_at": planned_at }))
@@ -208,7 +214,11 @@ async fn a_schedule_needs_a_complete_checklist_and_a_future_time(app: Applicatio
     };
 
     owner
-        .put(&content, "checks", json!({ "checks": ["no_face"] }))
+        .put(
+            &content,
+            "checks",
+            json!({ "video_id": video.id, "checks": ["no_face"] }),
+        )
         .await
         .assert_valid(&[]);
     let missing: Vec<_> = required_checks(false)
@@ -222,7 +232,7 @@ async fn a_schedule_needs_a_complete_checklist_and_a_future_time(app: Applicatio
     .await;
 
     owner
-        .put(&content, "checks", json!({ "checks": [] }))
+        .put(&content, "checks", json!({ "video_id": video.id, "checks": [] }))
         .await
         .assert_valid(&[]);
     app.assert_database_empty("content_checks").await;
@@ -250,15 +260,61 @@ async fn a_schedule_needs_a_complete_checklist_and_a_future_time(app: Applicatio
 async fn an_unknown_check_is_refused(app: Application) -> laravel::Result<()> {
     let owner = Owner::new(&app).await?;
     let content = content(ContentStatus::Review).await?;
+    let video = create!(MediaFile::factory() { content: &content }).await?;
 
     owner
-        .put(&content, "checks", json!({ "checks": ["no_face", "lainnya"] }))
+        .put(
+            &content,
+            "checks",
+            json!({ "video_id": video.id, "checks": ["no_face", "lainnya"] }),
+        )
         .await
         .assert_invalid_messages(&[(
             "checks",
             "Checklist sudah berubah. Muat ulang halaman, lalu centang lagi.",
         )]);
     app.assert_database_empty("content_checks").await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn ticks_for_a_replaced_video_are_refused(app: Application) -> laravel::Result<()> {
+    let _disk = storage::fake("local")?;
+    let owner = Owner::new(&app).await?;
+    let content = content(ContentStatus::Review).await?;
+    let old = create!(MediaFile::factory() { content: &content }).await?;
+
+    // An old tab still shows the first video while another one brings a new video to Review...
+    owner
+        .post(&content, "revisions", json!({ "note": "Hook belum terbaca" }))
+        .await
+        .assert_valid(&[]);
+    app.post(format!("/contents/{}/final-videos", content.id))
+        .acting_as(&owner.user)
+        .attach("video", Attachment::from_data(MP4, "baru.mp4"))
+        .await
+        .assert_valid(&[]);
+    owner.post(&content, "review", json!({})).await.assert_valid(&[]);
+    let new = MediaFile::query()
+        .filter(MediaFile::is_current.eq(true))
+        .first_or_fail()
+        .await?;
+
+    owner
+        .put(&content, "checks", json!({ "video_id": old.id, "checks": ["no_face"] }))
+        .await
+        .assert_invalid_messages(&[(
+            "status",
+            "Videonya sudah diganti, jadi centang tadi tidak disimpan. Periksa video yang baru, lalu centang lagi.",
+        )]);
+    app.assert_database_empty("content_checks").await;
+
+    owner
+        .put(&content, "checks", json!({ "video_id": new.id, "checks": ["no_face"] }))
+        .await
+        .assert_valid(&[]);
+    app.assert_database_count("content_checks", 1).await;
 
     Ok(())
 }
@@ -425,7 +481,7 @@ async fn an_action_from_a_stale_tab_is_refused_under_the_status(app: Application
     }
     for (action, input) in [
         ("mode", json!({ "mode": "manual" })),
-        ("checks", json!({ "checks": ["no_face"] })),
+        ("checks", json!({ "video_id": 1, "checks": ["no_face"] })),
     ] {
         owner.put(&content, action, input).await.assert_invalid(&["status"]);
     }

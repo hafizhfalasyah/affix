@@ -214,7 +214,7 @@ One page for a content in every status: title, angle, and status in words, then 
 The browser's own player in a 9:16 area 70% of the window high, then the file name, size, and time. A format the browser cannot play says so and names the export that works.
 
 ### Review checklist (`components/contents/review-panel.tsx`)
-Native checkboxes, each at least 44 px high, saved together. Unsaved changes are counted in words beside the button. Until every check is saved, the schedule section lists what is missing instead of a form.
+Native checkboxes, each at least 44 px high, saved together. Unsaved changes are counted in words beside the button. Until every check is saved, the schedule section lists what is missing instead of a form. Ticks belong to the video on screen: when another tab has replaced it, they are refused under the status, and the form starts again beside the new video.
 
 ### Reason form (`components/contents/reason-form.tsx`)
 One text area and a `plain` button for every step that needs an explanation: reject, revise, cancel the schedule, archive. The typed reason takes the place of a confirm dialog.

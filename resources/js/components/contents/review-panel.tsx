@@ -15,12 +15,13 @@ export interface Check {
 
 interface Props {
     contentId: number;
+    videoId: number;
     checks: Check[];
     suggestedSlot: string;
     onScheduled: () => void;
 }
 
-interface ScheduleProps extends Omit<Props, 'checks'> {
+interface ScheduleProps extends Omit<Props, 'videoId' | 'checks'> {
     /** Ticks that are not saved yet would not count. */
     unsaved: boolean;
 }
@@ -61,10 +62,10 @@ function Schedule({ contentId, suggestedSlot, unsaved, onScheduled }: SchedulePr
     );
 }
 
-export function ReviewPanel({ contentId, checks, suggestedSlot, onScheduled }: Props) {
+export function ReviewPanel({ contentId, videoId, checks, suggestedSlot, onScheduled }: Props) {
     const saved = checks.filter(({ is_checked }) => is_checked).map(({ key }) => key);
     const missing = checks.filter(({ is_checked }) => !is_checked);
-    const { data, setData, put, processing, errors } = useForm({ checks: saved });
+    const { data, setData, put, processing, errors } = useForm({ video_id: videoId, checks: saved });
     const changed = checks.filter(({ key, is_checked }) => data.checks.includes(key) !== is_checked).length;
 
     const toggle = (key: string) =>

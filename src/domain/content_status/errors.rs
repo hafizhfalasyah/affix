@@ -66,6 +66,10 @@ pub enum TransitionError {
     #[status(422)]
     UnknownCheck,
 
+    #[error("Videonya sudah diganti, jadi centang tadi tidak disimpan. Periksa video yang baru, lalu centang lagi.")]
+    #[status(409)]
+    VideoReplaced,
+
     #[error(
         "Tautan harus berbentuk https://www.tiktok.com/@nama/video/angka. Buka videonya di browser, lalu salin alamat dari bilah alamat."
     )]

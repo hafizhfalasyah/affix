@@ -272,9 +272,12 @@ export default function Show({
                         />
                     </FormSection>
                 )}
-                {suggested_slot && (
+                {suggested_slot && video && (
                     <ReviewPanel
+                        // Ticks made for a replaced video must not stay in the form...
+                        key={video.id}
                         contentId={content.id}
+                        videoId={video.id}
                         checks={checks}
                         suggestedSlot={suggested_slot}
                         onScheduled={focusStatus}

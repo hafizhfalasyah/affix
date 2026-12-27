@@ -1,7 +1,7 @@
 use laravel::db::{self, col, values};
 
 use crate::domain::content_status::{ActionKind, TransitionError};
-use crate::models::{Content, ContentStatus};
+use crate::models::{Content, ContentStatus, MediaFile, MediaKind};
 
 /// A statement the owner confirms before a video is scheduled.
 #[derive(Debug)]
@@ -60,8 +60,9 @@ pub async fn ticked_checks(content_id: u64) -> laravel::Result<Vec<String>> {
         .await
 }
 
-/// Replace the ticks of a content in Review. A check that stays ticked keeps its time.
-pub async fn save_checks(content_id: u64, keys: &[String]) -> laravel::Result<()> {
+/// Replace the ticks of a content in Review. A check that stays ticked keeps its time. `video_id` is the video
+/// the owner checked, because ticks from an old tab must not approve a newer one.
+pub async fn save_checks(content_id: u64, video_id: u64, keys: &[String]) -> laravel::Result<()> {
     db::transaction(async |_| {
         let content = Content::find_locked(content_id).await?;
 
@@ -71,6 +72,17 @@ pub async fn save_checks(content_id: u64, keys: &[String]) -> laravel::Result<()
                 action: ActionKind::Schedule,
             }
             .into());
+        }
+
+        let video = content
+            .media_files()
+            .filter(MediaFile::kind.eq(MediaKind::FinalVideo))
+            .filter(MediaFile::is_current.eq(true))
+            .first()
+            .await?;
+
+        if video.is_none_or(|video| video.id != video_id) {
+            return Err(TransitionError::VideoReplaced.into());
         }
 
         if !keys

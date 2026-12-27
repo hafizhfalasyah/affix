@@ -637,6 +637,7 @@ async fn scheduling_needs_every_required_check(app: Application) -> laravel::Res
 #[laravel::test]
 async fn saving_checks_replaces_the_ticks(_app: Application) -> laravel::Result<()> {
     let content = bare(ContentStatus::Review).await?;
+    let video = create!(MediaFile::factory() { content: &content }).await?;
     let other = ready(ContentStatus::Review).await?;
     let checked_at = || {
         db::table("content_checks")
@@ -648,15 +649,20 @@ async fn saving_checks_replaces_the_ticks(_app: Application) -> laravel::Result<
     db::table("content_checks")
         .insert(values! { content_id: content.id, check_key: "no_face", checked_at: time(NOW) })
         .await?;
-    save_checks(content.id, &["no_face".into(), "original".into(), "original".into()]).await?;
+    save_checks(
+        content.id,
+        video.id,
+        &["no_face".into(), "original".into(), "original".into()],
+    )
+    .await?;
     let mut ticked = ticked_checks(content.id).await?;
     ticked.sort();
     assert_eq!(ticked, ["no_face", "original"]);
     assert_eq!(checked_at().await?, Some(time(NOW)));
 
-    save_checks(content.id, &["original".into()]).await?;
+    save_checks(content.id, video.id, &["original".into()]).await?;
     assert_eq!(ticked_checks(content.id).await?, ["original"]);
-    save_checks(content.id, &[]).await?;
+    save_checks(content.id, video.id, &[]).await?;
     assert!(ticked_checks(content.id).await?.is_empty());
     assert_eq!(ticked_checks(other.id).await?.len(), 7);
 
@@ -666,8 +672,9 @@ async fn saving_checks_replaces_the_ticks(_app: Application) -> laravel::Result<
 #[laravel::test]
 async fn unknown_checks_and_other_statuses_are_refused(_app: Application) -> laravel::Result<()> {
     let content = bare(ContentStatus::Review).await?;
+    let video = create!(MediaFile::factory() { content: &content }).await?;
     let refused = async |id: u64, key: &str, expected: TransitionError| {
-        let error = save_checks(id, &["no_face".into(), key.into()])
+        let error = save_checks(id, video.id, &["no_face".into(), key.into()])
             .await
             .expect_err("the checks were accepted");
 
