@@ -20,7 +20,8 @@ src/
     content_status/     transitions, checks, errors
     brief/              payload, validation
     ai_requests.rs      the only writer of `ai_requests`: start, retry, paste, copy text, today's count
-    idea_score.rs
+    ideas.rs            the only creator of `contents`: stores an AI answer, scores unpicked ideas again
+    idea_score.rs       the score tiers and the score of one idea
     diagnosis.rs
     profit.rs
     purchase_cost.rs    the only writer of the product form's purchase cost

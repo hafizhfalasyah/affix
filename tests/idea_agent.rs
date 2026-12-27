@@ -1,4 +1,4 @@
-use app::ai::agents::idea_agent::{IdeaOutput, prompt_for};
+use app::ai::agents::idea_agent::{IdeaOutput, content_ids, prompt_for};
 use app::models::{Content, Cost, Evaluation, MaterialSource, Product, ProductFacts, TrendReference};
 use laravel::ai::Schema;
 use laravel::model::create;
@@ -49,10 +49,7 @@ async fn the_prompt_holds_product_data_and_nothing_private(_app: Application) ->
     for private in ["ahasia", "https://", "17.31", "98765"] {
         assert!(!prompt.contains(private), "{private} must not be sent");
     }
-    assert_eq!(
-        serde_json::from_str::<Value>(&prompt)?["konten_sebelumnya"][0]["id"],
-        content.id
-    );
+    assert_eq!(content_ids(&prompt), [content.id]);
 
     Ok(())
 }

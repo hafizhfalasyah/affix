@@ -162,7 +162,7 @@ export function AiRequestStatus({ request }: { request: AiRequest | null }) {
                         <p className="text-sm text-muted">{formatDateTime(request.created_at)}</p>
                     </>
                 ) : (
-                    <p>Belum ada permintaan ke AI.</p>
+                    <p>Belum pernah dikirim.</p>
                 )}
             </div>
             {request?.can_retry && <Retry key={`retry-${request.id}`} id={request.id} onSent={focusStatus} />}

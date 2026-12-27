@@ -112,3 +112,15 @@ pub async fn prompt_for(product: &Product) -> laravel::Result<String> {
 
     Ok(serde_json::to_string_pretty(&data)?)
 }
+
+/// The earlier contents a stored prompt named, the only ones an idea may point to as similar.
+pub fn content_ids(prompt: &str) -> Vec<u64> {
+    let data: Value = serde_json::from_str(prompt).unwrap_or_default();
+
+    data["konten_sebelumnya"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|content| content["id"].as_u64())
+        .collect()
+}

@@ -6,7 +6,7 @@
 **UI task**: yes. Design depth: standard
 
 ## Scope
-- Build the Contents board and detail page from `available_actions`.
+- Build the Contents board, and add its `href` to the menu. Extend the content page from T07 (`pages/Contents/Show.tsx`) with the remaining actions from `available_actions`. Show a refused action near the status, outside its form: when another tab already changed the status, the form and its error disappear.
 - Upload a final video up to 500 MB with progress. Stream playback with seeking. The larger limit applies only to this route.
 - Add checklist, approve, revise, change mode, cancel schedule, and archive.
 - Add slot suggestion, a WIB date picker, and the weekly Calendar.

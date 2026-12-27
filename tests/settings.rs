@@ -1,4 +1,3 @@
-use app::domain::ai_requests;
 use app::jobs::RunAiRequest;
 use app::models::{AiFailure, AiPurpose, AiRequest, AiRequestStatus, User};
 use laravel::http::client;
@@ -66,68 +65,26 @@ async fn a_second_test_is_refused_while_the_first_runs(app: Application) -> lara
 }
 
 #[laravel::test]
-async fn a_failed_request_offers_a_retry_and_a_paste(app: Application) -> laravel::Result<()> {
+async fn a_running_idea_request_leaves_the_connection_test_alone(app: Application) -> laravel::Result<()> {
     let owner = User::factory().create().await?;
-    let queue = queue::fake();
-    let failed = create!(AiRequest::factory() {
+    create!(AiRequest::factory() {
+        purpose: AiPurpose::Test,
+        product_id: None,
         status: AiRequestStatus::Failed,
         error: AiFailure::Timeout,
     })
     .await?;
+    AiRequest::factory().create().await?;
 
     app.get("/settings")
         .acting_as(&owner)
         .await
         .assert_inertia()
+        .equals("ai_request.purpose_label", "Uji sambungan")
+        .equals("ai_request.status", "failed")
         .equals("ai_request.message", AiFailure::Timeout.message())
-        .equals("ai_request.can_retry", true)
-        .satisfies("ai_request.copy_text", |text: String| text.contains(&failed.prompt));
-
-    app.post(format!("/ai-requests/{}/retry", failed.id))
-        .acting_as(&owner)
-        .from("/settings")
-        .await
-        .assert_redirect_to("/settings");
-    queue.assert_pushed_times::<RunAiRequest>(1);
-
-    let paste = async |answer: &str| {
-        app.post(format!("/ai-requests/{}/paste", failed.id))
-            .acting_as(&owner)
-            .from("/settings")
-            .form([("answer", answer)])
-            .await
-    };
-    paste("")
-        .await
-        .assert_invalid_messages(&[("answer", "Jawaban AI wajib diisi.")]);
-    paste(&"a".repeat(50_001))
-        .await
-        .assert_invalid_messages(&[("answer", "Jawaban AI maksimal 50000 karakter.")]);
-    paste("bukan JSON").await.assert_invalid(&["answer"]);
-
-    Ok(())
-}
-
-#[laravel::test]
-async fn an_exhausted_quota_offers_only_a_paste(app: Application) -> laravel::Result<()> {
-    let owner = User::factory().create().await?;
-    let exhausted = create!(AiRequest::factory() {
-        status: AiRequestStatus::Failed,
-        error: AiFailure::Quota,
-    })
-    .await?;
-
-    app.get("/settings")
-        .acting_as(&owner)
-        .await
-        .assert_inertia()
         .equals("ai_request.can_retry", false)
-        .has("ai_request.copy_text");
-    app.post(format!("/ai-requests/{}/retry", exhausted.id))
-        .acting_as(&owner)
-        .from("/settings")
-        .await
-        .assert_invalid_messages(&[("ai_request", "Permintaan ini tidak bisa diulang.")]);
+        .equals("ai_request.copy_text", json!(null));
 
     Ok(())
 }
@@ -139,8 +96,6 @@ fn app_without_a_key() -> Application {
 #[laravel::test(app = app_without_a_key)]
 async fn the_screen_works_without_a_key(app: Application) -> laravel::Result<()> {
     let owner = User::factory().create().await?;
-    ai_requests::start(AiPurpose::Ideas, None, None, "data produk").await?;
-
     app.get("/settings")
         .acting_as(&owner)
         .await
@@ -148,8 +103,7 @@ async fn the_screen_works_without_a_key(app: Application) -> laravel::Result<()>
         .assert_inertia()
         .equals("ai_ready", false)
         .equals("sent_today", 0)
-        .equals("ai_request.status", "failed")
-        .has("ai_request.copy_text");
+        .equals("ai_request", json!(null));
 
     Ok(())
 }

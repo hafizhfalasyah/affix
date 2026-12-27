@@ -165,7 +165,13 @@ The icon and announced text under every field, radio group, and upload.
 ### File picker (`pages/Products/Edit.tsx`)
 A 3.5rem label around a hidden file input, with a `muted` border. During an upload it is disabled and shows the percentage. Errors below name the file.
 
-### Filter links (`pages/Products/Index.tsx`)
+### Select field (`components/ui/select-field.tsx`)
+The text field around a native `<select>`, with its own arrow so the edge matches a text field. The first option names the empty choice, such as "Pilih produk" or "Semua produk".
+
+### Radio group (`components/products/product-form.tsx`, `pages/Contents/Show.tsx`)
+Native radios in a `fieldset`, each at least 44 px high with a semibold label and one `muted` explanation. A locked choice stays visible but disabled, and its reason replaces the explanation.
+
+### Filter links (`components/ui/filter-links.tsx`)
 Text links in one row, at least 44 px high. The current one is semibold with a 3 px `mark` underline.
 
 ### Confirm dialog (`components/ui/confirm-dialog.tsx`)
@@ -177,8 +183,17 @@ A `hair` line, the title and one explanation on the left, the fields on the righ
 ### AI request status (`components/ai/ai-request-status.tsx`)
 The last AI request in a `role="status"` region: purpose and status in words, the reason and next step when it failed, and the time in WIB. A failure adds the `mark` icon. While pending it reloads the page's data every 2 seconds; after 20 seconds it names `laravel dev` as the likely cause. "Coba lagi", "Salin prompt", and "Simpan jawaban" are `plain`, so the page keeps its one primary button. When a button disappears with its status, focus moves to the region.
 
-### List row (`pages/Products/Index.tsx`)
-Lists sit on open ground: a `hair` line per row, a small photo, the name as the link for the whole row, then labelled values. No cards and no table header.
+### List row (`pages/Products/Index.tsx`, `pages/Ideas/Index.tsx`, `pages/TrendReferences/Index.tsx`)
+Lists sit on open ground: a `hair` line per row, the name as the link for the whole row, then labelled values. Products add a small photo. No cards and no table header.
+
+### Pagination (`components/ui/pagination.tsx`)
+"Sebelumnya", the page number, and "Berikutnya" under a `hair` line, only when there is more than one page. `Paginated` is the shape of one page of rows.
+
+### External link (`components/ui/external-link.tsx`)
+Semibold underlined text with the external icon. It opens a new tab and says so to screen readers.
+
+### Content page (`pages/Contents/Show.tsx`)
+One page for a content in every status: title, angle, and status in words, then form sections for the plan, the score, and the actions. So far these are pick, reject, and reopen; a later status says that its next step is not available yet. The score is four rows of points out of 25. The AI's reason always shows, and the product values behind the other rows only until the idea is picked. After picking or reopening, the focus moves to the status, because the form disappears. Rejecting returns to Ide.
 
 ### Page header (`components/ui/page-header.tsx`)
 A title and one lead sentence.

@@ -38,6 +38,11 @@ async fn guests_are_redirected_to_sign_in(app: Application) {
         "/products/create",
         "/products/1/edit",
         "/product-photos/1",
+        "/trend-references",
+        "/trend-references/create",
+        "/trend-references/1/edit",
+        "/ideas",
+        "/contents/1",
         "/settings",
     ] {
         app.get(url).await.assert_redirect_to("/sign-in");
@@ -46,16 +51,28 @@ async fn guests_are_redirected_to_sign_in(app: Application) {
         "/products",
         "/products/1/archive",
         "/products/1/photos",
+        "/trend-references",
+        "/ideas",
+        "/contents/1/selection",
+        "/contents/1/rejection",
         "/ai-tests",
         "/ai-requests/1/retry",
         "/ai-requests/1/paste",
     ] {
         app.post(url).await.assert_redirect_to("/sign-in");
     }
-    for url in ["/products/1", "/products/1/archive", "/product-photos/1"] {
+    for url in [
+        "/products/1",
+        "/products/1/archive",
+        "/product-photos/1",
+        "/trend-references/1",
+        "/contents/1/rejection",
+    ] {
         app.delete(url).await.assert_redirect_to("/sign-in");
     }
-    app.put("/products/1").await.assert_redirect_to("/sign-in");
+    for url in ["/products/1", "/trend-references/1"] {
+        app.put(url).await.assert_redirect_to("/sign-in");
+    }
 }
 
 #[laravel::test]

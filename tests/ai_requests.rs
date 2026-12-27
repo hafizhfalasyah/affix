@@ -295,6 +295,39 @@ async fn two_starts_at_once_create_one_request(_app: Application) -> laravel::Re
 }
 
 #[laravel::test]
+async fn a_start_and_an_answer_for_one_product_do_not_deadlock(_app: Application) -> laravel::Result<()> {
+    committing_app()
+        .await?
+        .scope(async || {
+            let _queue = queue::fake();
+            let product = Product::factory().create().await?;
+            let request = start_ideas(&product).await?;
+            let mut answering = db::begin().await?;
+            let locked = answering.scope(async |_| Product::lock(product.id).await).await;
+
+            let (started, answered) = task::join!(start_ideas(&product), async {
+                let waited = blocks_another_connection(&mut answering).await;
+                let stored = answering
+                    .scope(async |_| ai_requests::succeed(&request, ideas(5, 20), 1, 1).await)
+                    .await;
+
+                answering.commit().await.and(stored).and(waited)
+            });
+
+            // Nothing rolls these rows back, and deleting the product deletes its requests...
+            product.contents().delete().await?;
+            product.delete().await?;
+
+            locked?;
+            assert!(answered?, "the start never waited for the answer");
+            started?;
+
+            Ok(())
+        })
+        .await
+}
+
+#[laravel::test]
 async fn a_pasted_answer_passes_the_same_validation(_app: Application) -> laravel::Result<()> {
     let _http = client::fake().with(GEMINI, 429);
     let request = run_ideas().await?;
@@ -367,7 +400,7 @@ async fn a_late_job_leaves_a_pasted_answer_unchanged(app: Application) -> larave
     http.assert_nothing_sent();
 
     // The answer may also arrive while the job is already waiting for the provider...
-    ai_requests::succeed(request.id, ideas(5, 1), 1, 1).await?;
+    ai_requests::succeed(&request, ideas(5, 1), 1, 1).await?;
     ai_requests::fail(request.id, AiFailure::Interrupted).await?;
 
     let stored = AiRequest::find_or_fail(request.id).await?;

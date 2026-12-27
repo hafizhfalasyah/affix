@@ -6,7 +6,7 @@ use laravel::prelude::*;
 use laravel::validation::{DatabaseRules, Rule, Rules, invalid};
 use serde::Serialize;
 
-use crate::domain::purchase_cost;
+use crate::domain::{ideas, purchase_cost};
 use crate::models::{MaterialSource, MediaFile, MediaKind, Product, ProductFacts};
 use crate::services::media_storage;
 
@@ -210,15 +210,19 @@ pub async fn edit(product: Product) -> laravel::Result<Page> {
     ))
 }
 
-pub async fn update(mut product: Product, Valid(form): Valid<ProductForm>) -> laravel::Result<Redirect> {
+pub async fn update(product: Product, Valid(form): Valid<ProductForm>) -> laravel::Result<Redirect> {
     db::transaction(async |_| {
+        let mut product = Product::find_locked(product.id).await?;
+
         update!(product {
             permission_note: form.permission_note(),
             ..&form
         })
         .await?;
 
-        form.record_purchase(product.id).await
+        form.record_purchase(product.id).await?;
+
+        ideas::rescore(&product).await
     })
     .await?;
 
@@ -232,7 +236,7 @@ pub async fn destroy(product: Product) -> laravel::Result<Redirect> {
         let product = Product::find_locked(product.id).await?;
 
         if product.contents().exists().await? {
-            invalid!(product => "Produk ini sudah punya konten, jadi tidak bisa dihapus. Arsipkan saja.");
+            invalid!(product => "Produk ini sudah punya ide atau konten, jadi tidak bisa dihapus. Arsipkan saja.");
         }
 
         let files = product.media_files().get().await?;

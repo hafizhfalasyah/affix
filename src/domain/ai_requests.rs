@@ -11,8 +11,9 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use crate::ai::agents::idea_agent::{IdeaAgent, IdeaOutput};
+use crate::domain::ideas;
 use crate::jobs::RunAiRequest;
-use crate::models::{AiFailure, AiPurpose, AiRequest, AiRequestStatus};
+use crate::models::{AiFailure, AiPurpose, AiRequest, AiRequestStatus, Product};
 
 /// Why a request or a pasted answer was refused, in words the owner can act on.
 #[derive(Clone, Debug, PartialEq, thiserror::Error, Status)]
@@ -104,6 +105,8 @@ pub async fn start(
     let has_key = models().is_some();
 
     let request = db::transaction(async |tx| {
+        lock_product(product_id).await?;
+
         // A connection test has no row of its own to lock, so two starts take turns on the table...
         db::query!(tx, "LOCK TABLE ai_requests IN SHARE ROW EXCLUSIVE MODE")
             .statement()
@@ -169,20 +172,25 @@ pub async fn paste(request: &AiRequest, answer: &str) -> laravel::Result<()> {
         AiPurpose::Brief | AiPurpose::Test => return Err(AiRequestError::NothingToPaste.into()),
     };
 
-    let stored = update!(AiRequest::query()
-        .filter(AiRequest::id.eq(request.id))
-        .filter(AiRequest::status.is_in([AiRequestStatus::Pending, AiRequestStatus::Failed])) {
-        status: AiRequestStatus::Pasted,
-        response: Some(response),
-        error: None::<AiFailure>,
+    db::transaction(async |_| {
+        lock_product(request.product_id).await?;
+
+        let stored = update!(AiRequest::query()
+            .filter(AiRequest::id.eq(request.id))
+            .filter(AiRequest::status.is_in([AiRequestStatus::Pending, AiRequestStatus::Failed])) {
+            status: AiRequestStatus::Pasted,
+            response: Some(response.clone()),
+            error: None::<AiFailure>,
+        })
+        .await?;
+
+        if stored == 0 {
+            return Err(AiRequestError::AlreadyAnswered.into());
+        }
+
+        use_answer(request, response).await
     })
-    .await?;
-
-    if stored == 0 {
-        return Err(AiRequestError::AlreadyAnswered.into());
-    }
-
-    Ok(())
+    .await
 }
 
 /// The whole prompt for another AI chat, or `None` when the request takes no pasted answer.
@@ -209,16 +217,31 @@ pub async fn mark_sent(id: u64, model: &str) -> laravel::Result<bool> {
     Ok(marked == 1)
 }
 
-pub async fn succeed(id: u64, response: Value, input_tokens: i32, output_tokens: i32) -> laravel::Result<()> {
-    update!(AiRequest::query().filter(is_waiting(id)) {
-        status: AiRequestStatus::Succeeded,
-        response: Some(response),
-        input_tokens: Some(input_tokens),
-        output_tokens: Some(output_tokens),
-    })
-    .await?;
+/// Store the provider's answer, unless another one came first.
+pub async fn succeed(
+    request: &AiRequest,
+    response: Value,
+    input_tokens: i32,
+    output_tokens: i32,
+) -> laravel::Result<()> {
+    db::transaction(async |_| {
+        lock_product(request.product_id).await?;
 
-    Ok(())
+        let stored = update!(AiRequest::query().filter(is_waiting(request.id)) {
+            status: AiRequestStatus::Succeeded,
+            response: Some(response.clone()),
+            input_tokens: Some(input_tokens),
+            output_tokens: Some(output_tokens),
+        })
+        .await?;
+
+        if stored == 0 {
+            return Ok(());
+        }
+
+        use_answer(request, response).await
+    })
+    .await
 }
 
 pub async fn fail(id: u64, failure: AiFailure) -> laravel::Result<()> {
@@ -229,6 +252,26 @@ pub async fn fail(id: u64, failure: AiFailure) -> laravel::Result<()> {
     .await?;
 
     Ok(())
+}
+
+async fn lock_product(product_id: Option<u64>) -> laravel::Result<()> {
+    match product_id {
+        Some(product_id) => Product::lock(product_id).await,
+        None => Ok(()),
+    }
+}
+
+/// Create what the answer is for, in the transaction that accepts it, so it happens exactly once.
+async fn use_answer(request: &AiRequest, response: Value) -> laravel::Result<()> {
+    match (request.purpose, request.product_id) {
+        (AiPurpose::Ideas, Some(product_id)) => {
+            let product = Product::find_or_fail(product_id).await?;
+
+            ideas::store(&product, &request.prompt, serde_json::from_value(response)?).await
+        }
+        (AiPurpose::Ideas, None) => Err(laravel::Error::msg("an idea request needs a product")),
+        (AiPurpose::Brief | AiPurpose::Test, _) => Ok(()),
+    }
 }
 
 /// Only a waiting request takes an answer or a failure, so whichever comes first stays.

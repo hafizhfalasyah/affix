@@ -184,7 +184,7 @@ GEMINI_API_KEY=kunci-anda
 4. Hentikan `laravel dev` dengan Ctrl+C, jalankan `laravel migrate`, lalu jalankan `laravel dev` lagi.
 5. Buka **Pengaturan**, lalu klik **Uji sambungan AI**. Statusnya harus menjadi berhasil dan angka permintaan hari ini bertambah.
 
-Tanpa kunci, aplikasi tetap berjalan. Mulai T07, permintaan ide yang gagal, misalnya karena kuota habis, bisa diselesaikan dengan salin-tempel: klik **Salin prompt**, tempel ke aplikasi AI lain, lalu tempel jawabannya ke kolom **Tempel jawaban AI** dan klik **Simpan jawaban**. Uji sambungan tidak memakai salin-tempel.
+Tanpa kunci, aplikasi tetap berjalan. Permintaan ide yang gagal, misalnya karena kuota habis, bisa diselesaikan dengan salin-tempel di layar **Ide**: klik **Salin prompt**, tempel ke aplikasi AI lain, lalu tempel jawabannya ke kolom **Tempel jawaban AI** dan klik **Simpan jawaban**. Uji sambungan tidak memakai salin-tempel.
 
 ### Sebelum T10: Telegram
 1. Di Telegram, cari **@BotFather** yang bercentang biru, lalu kirim `/newbot`.
@@ -240,5 +240,16 @@ Target user baru bisa butuh waktu sampai satu jam untuk muncul. Susunan menu Tik
 | "Kesalahan 500" setelah tugas baru selesai | Jalankan `laravel migrate:status`. Jika ada yang `pending`, jalankan `laravel migrate`, lalu coba lagi. `laravel dev` tidak memperbarui database |
 | Database tidak tersambung | Tekan Win+R, ketik `services.msc`, lalu jalankan layanan PostgreSQL |
 | Push ditolak hook | Baca alasannya di layar. Jangan pakai `--no-verify`. Ketik `/save <tugas>` agar agen menyelesaikannya |
-| Kuota Gemini habis | Tunggu kuota terisi lagi. Mulai T07, permintaan ide juga bisa diselesaikan dengan salin-tempel. Sisa kuota ada di tautan AI Studio pada layar Pengaturan |
+| Kuota Gemini habis | Tunggu kuota terisi lagi, atau selesaikan permintaan ide dengan salin-tempel di layar Ide. Sisa kuota ada di tautan AI Studio pada layar Pengaturan |
 | Permintaan AI terus menunggu | Pastikan `laravel dev` masih berjalan. Program itu yang mengirim permintaannya. Saat Gemini padat, tunggu sampai 4 menit: setelah 2 menit tanpa jawaban, AFFIX mencoba model yang lebih ringan |
+
+## 7. Memakai aplikasi
+
+### Riset dan ide
+1. Tambahkan produk di **Produk**. Faktanya menjadi satu-satunya dasar klaim, sedangkan komisi, jumlah terjual, penilaian, dan sumber bahannya menentukan skor ide.
+2. Buka **Riset**, klik **Tambah catatan**, lalu isi tautan, hook, format, dan alasan berhasil dari satu video yang ramai. Catatan tanpa produk berlaku untuk semua produk. Setiap permintaan ide memakai paling banyak 5 catatan: milik produk itu dulu, lalu yang terbaru. Tautannya tidak dikirim ke AI.
+3. Buka **Ide**, pilih produk, lalu klik **Buat 5 ide**. Daftarnya terisi sendiri begitu jawaban datang, dengan skor tertinggi di atas. Untuk melihat ide dan permintaan terakhir satu produk saja, pilih produknya lalu klik **Lihat ide produk ini**.
+4. Buka satu ide untuk melihat asal skornya: komisi per order, jumlah terjual, bahan rekaman, dan kekuatan visual, masing-masing paling banyak 25. Jumlah terjual yang belum diisi mendapat 4 poin. Penilaian di bawah 4,5 mengurangi 8 poin, sedangkan penilaian kosong tidak mengurangi.
+5. Klik **Pilih ide** dengan mode Manual, atau isi alasan lalu klik **Tolak ide**. Ide yang ditolak ada di saringan **Ditolak** dan bisa dikembalikan. Mode AI masih terkunci.
+
+Skor ide yang belum dipilih ikut berubah saat data produk disimpan. Skor ide yang sudah dipilih tetap. Ide dari produk yang diarsipkan tidak ditampilkan sampai produknya dikembalikan.

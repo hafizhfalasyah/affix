@@ -1,6 +1,6 @@
 use app::domain::purchase_cost;
 use app::http::handlers::products;
-use app::models::{Content, Cost, CostKind, MaterialSource, MediaFile, MediaKind, Product, User};
+use app::models::{Content, ContentStatus, Cost, CostKind, MaterialSource, MediaFile, MediaKind, Mode, Product, User};
 use app::testing::{blocks_another_connection, committing_app};
 use laravel::db;
 use laravel::model::create;
@@ -351,6 +351,46 @@ async fn a_permission_note_is_kept_only_for_seller_footage(app: Application) -> 
 
         let product = Product::find_or_fail(product.id).await?;
         assert_eq!(product.permission_note.as_deref(), stored);
+    }
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn saving_a_product_scores_its_unpicked_ideas_again(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let product = Product::factory().create().await?;
+    let content = async |status: ContentStatus, mode: Option<Mode>| {
+        create!(Content::factory() { product: &product, status, mode }).await
+    };
+    let idea = content(ContentStatus::Idea, None).await?;
+    let rejected = content(ContentStatus::Rejected, None).await?;
+    let picked = content(ContentStatus::Selected, Some(Mode::Manual)).await?;
+    let foreign = Content::factory().create().await?;
+
+    // Rp7.249 per order, 1.200 sold, and no material yet...
+    update_product(&app, &owner, &product, json!({}))
+        .await
+        .assert_redirect();
+
+    for before in [idea, rejected] {
+        let after = Content::find_or_fail(before.id).await?;
+
+        assert_eq!(after.score, 10 + 18 + 15);
+        assert_eq!(after.score_breakdown.commission, 10);
+        assert_eq!(after.score_breakdown.demand, 18);
+        assert_eq!(after.score_breakdown.material, 0);
+        assert_eq!(after.score_breakdown.visual, 15);
+        assert_eq!(
+            after.score_breakdown.visual_reason,
+            before.score_breakdown.visual_reason
+        );
+    }
+    for before in [picked, foreign] {
+        let after = Content::find_or_fail(before.id).await?;
+
+        assert_eq!(after.score, before.score);
+        assert_eq!(after.score_breakdown, before.score_breakdown);
     }
 
     Ok(())

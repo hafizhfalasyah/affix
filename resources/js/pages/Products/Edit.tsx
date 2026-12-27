@@ -1,10 +1,10 @@
 import { Form, Head, useForm } from '@inertiajs/react';
-import IconExternalLink from '@tabler/icons-react/icons/IconExternalLink';
 import { type ChangeEvent, useRef, useState } from 'react';
 
 import { type MaterialOption, type Product, ProductForm } from '@/components/products/product-form';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { ExternalLink } from '@/components/ui/external-link';
 import { FieldError } from '@/components/ui/field-error';
 import { FormSection } from '@/components/ui/form-section';
 import { PageHeader } from '@/components/ui/page-header';
@@ -140,16 +140,7 @@ export default function Edit({ product, purchase_price_idr, photos, has_contents
             <div className="flex flex-col items-start gap-3 wrap-anywhere">
                 <PageHeader title="Ubah produk">{product.name}</PageHeader>
                 {archived && <p className="font-semibold">Produk ini ada di arsip.</p>}
-                <a
-                    href={product.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-h-11 items-center gap-2 font-semibold underline underline-offset-8"
-                >
-                    Buka halaman produk
-                    <IconExternalLink aria-hidden="true" className="size-5" />
-                    <span className="sr-only">(tab baru)</span>
-                </a>
+                <ExternalLink href={product.url}>Buka halaman produk</ExternalLink>
             </div>
 
             <div>
@@ -157,7 +148,7 @@ export default function Edit({ product, purchase_price_idr, photos, has_contents
                 <ProductForm product={product} purchasePrice={purchase_price_idr} materialOptions={material_options} />
                 <FormSection
                     title="Arsip dan hapus"
-                    about="Produk di arsip tidak muncul di daftar aktif. Datanya tetap tersimpan."
+                    about="Produk di arsip dan idenya tidak muncul di daftar aktif. Datanya tetap tersimpan."
                 >
                     <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
                         <Form action={`/products/${product.id}/archive`} method={archived ? 'delete' : 'post'}>
@@ -179,7 +170,7 @@ export default function Edit({ product, purchase_price_idr, photos, has_contents
                             </ConfirmDialog>
                         )}
                     </div>
-                    {has_contents && <p>Produk ini sudah punya konten, jadi hanya bisa diarsipkan.</p>}
+                    {has_contents && <p>Produk ini sudah punya ide atau konten, jadi hanya bisa diarsipkan.</p>}
                 </FormSection>
             </div>
         </div>

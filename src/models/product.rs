@@ -7,6 +7,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::models::{AiRequest, Content, Cost, MediaFile, TrendReference};
 
+const MAX_OPTIONS: u64 = 200;
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
 pub enum MaterialSource {
@@ -67,16 +69,41 @@ pub struct Product {
 }
 
 impl Product {
-    /// Load a product and lock its row until the transaction ends, so two requests take turns.
-    pub async fn find_locked(id: u64) -> laravel::Result<Self> {
-        // Model queries cannot lock, so lock the row first and then load it.
+    /// Lock a product's row until the transaction ends, so two requests take turns. Take this lock before
+    /// any on `ai_requests` or `contents`; the other order can deadlock.
+    pub async fn lock(id: u64) -> laravel::Result<()> {
         db::table("products")
             .filter(col("id").eq(id))
             .lock_for_update()
             .value::<i64>("id")
             .await?;
 
+        Ok(())
+    }
+
+    /// Lock a product and load it, because model queries cannot lock.
+    pub async fn find_locked(id: u64) -> laravel::Result<Self> {
+        Self::lock(id).await?;
+
         Self::find_or_fail(id).await
+    }
+
+    /// The newest active products for a choice list, plus the current choice even when it is archived.
+    pub async fn options(current: Option<u64>) -> laravel::Result<Vec<ProductOption>> {
+        let mut products = Self::query()
+            .filter(Self::archived_at.is_null())
+            .order_by(Self::id.desc())
+            .limit(MAX_OPTIONS)
+            .get()
+            .await?;
+
+        if let Some(id) = current
+            && !products.iter().any(|product| product.id == id)
+        {
+            products.extend(Self::find(id).await?);
+        }
+
+        Ok(products.iter().map(ProductOption::from).collect())
     }
 
     /// Whole rupiah for one order, rounded down.
@@ -85,6 +112,21 @@ impl Product {
 
         // At most 100% of the price, so it always fits...
         commission.to_i64().unwrap_or_default()
+    }
+}
+
+#[derive(Serialize)]
+pub struct ProductOption {
+    pub id: u64,
+    pub name: String,
+}
+
+impl From<&Product> for ProductOption {
+    fn from(product: &Product) -> Self {
+        Self {
+            id: product.id,
+            name: product.name.clone(),
+        }
     }
 }
 

@@ -1,8 +1,8 @@
 import { Head, useForm } from '@inertiajs/react';
-import IconExternalLink from '@tabler/icons-react/icons/IconExternalLink';
 
 import { type AiRequest, AiRequestStatus } from '@/components/ai/ai-request-status';
 import { Button } from '@/components/ui/button';
+import { ExternalLink } from '@/components/ui/external-link';
 import { FieldError } from '@/components/ui/field-error';
 import { FormSection } from '@/components/ui/form-section';
 import { PageHeader } from '@/components/ui/page-header';
@@ -64,20 +64,13 @@ export default function Index({ ai_ready, sent_today, ai_request }: Props) {
                 <div className="flex flex-col items-start gap-1">
                     <p className="font-semibold">Permintaan hari ini</p>
                     <p className="text-lead">{sent_today}</p>
-                    <a
-                        href="https://aistudio.google.com/rate-limit"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex min-h-11 items-center gap-2 font-semibold underline underline-offset-8"
-                    >
+                    <ExternalLink href="https://aistudio.google.com/rate-limit">
                         Lihat batas kuota di AI Studio
-                        <IconExternalLink aria-hidden="true" className="size-5" />
-                        <span className="sr-only">(tab baru)</span>
-                    </a>
+                    </ExternalLink>
                 </div>
                 {ai_ready ? <ConnectionTest running={ai_request?.status === 'pending'} /> : <MissingKey />}
                 <div className="flex flex-col gap-2">
-                    <h3 className="text-sm text-muted">Permintaan terakhir</h3>
+                    <h3 className="text-sm text-muted">Uji terakhir</h3>
                     <AiRequestStatus request={ai_request} />
                 </div>
             </FormSection>

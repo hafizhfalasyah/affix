@@ -12,8 +12,8 @@ interface Screen {
 const screens: Screen[] = [
     { name: 'Beranda', description: 'Langkah berikutnya dan target minggu ini', href: '/' },
     { name: 'Produk', description: 'Fakta, foto, dan komisi tiap produk', href: '/products' },
-    { name: 'Riset', description: 'Catatan video yang sedang ramai' },
-    { name: 'Ide', description: 'Lima ide per produk, urut skor' },
+    { name: 'Riset', description: 'Catatan video yang sedang ramai', href: '/trend-references' },
+    { name: 'Ide', description: 'Lima ide per produk, urut skor', href: '/ideas' },
     { name: 'Konten', description: 'Papan video menurut status' },
     { name: 'Kalender', description: 'Jadwal dan video tayang per minggu' },
     { name: 'Performa', description: 'Angka tiap video dan perbandingannya' },

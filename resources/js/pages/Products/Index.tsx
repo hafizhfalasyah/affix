@@ -2,7 +2,9 @@ import { Head, Link } from '@inertiajs/react';
 import IconPhotoOff from '@tabler/icons-react/icons/IconPhotoOff';
 
 import { ButtonLink } from '@/components/ui/button';
+import { FilterLinks } from '@/components/ui/filter-links';
 import { PageHeader } from '@/components/ui/page-header';
+import { type Paginated, Pagination } from '@/components/ui/pagination';
 import { AppLayout } from '@/layouts/app-layout';
 import { formatNumber, formatRupiah } from '@/lib/rupiah';
 
@@ -18,21 +20,9 @@ interface ProductRow {
 }
 
 interface Props {
-    products: {
-        data: ProductRow[];
-        current_page: number;
-        last_page: number;
-        total: number;
-        prev_page_url: string | null;
-        next_page_url: string | null;
-    };
+    products: Paginated<ProductRow>;
     archived: boolean;
 }
-
-const filters = [
-    { label: 'Aktif', href: '/products', archived: false },
-    { label: 'Arsip', href: '/products?archived=true', archived: true },
-];
 
 function Row({ product }: { product: ProductRow }) {
     const details = [
@@ -93,18 +83,13 @@ export default function Index({ products, archived }: Props) {
             </div>
 
             <div className="flex flex-col gap-4">
-                <nav aria-label="Saring produk" className="flex gap-6">
-                    {filters.map((filter) => (
-                        <Link
-                            key={filter.label}
-                            href={filter.href}
-                            aria-current={filter.archived === archived ? 'page' : undefined}
-                            className="flex min-h-11 items-center border-b-3 border-transparent text-muted hover:text-ink aria-[current]:border-mark aria-[current]:font-semibold aria-[current]:text-ink"
-                        >
-                            {filter.label}
-                        </Link>
-                    ))}
-                </nav>
+                <FilterLinks
+                    label="Saring produk"
+                    links={[
+                        { label: 'Aktif', href: '/products', current: !archived },
+                        { label: 'Arsip', href: '/products?archived=true', current: archived },
+                    ]}
+                />
 
                 {products.total === 0 ? (
                     <div className="flex flex-col items-start gap-6 border-t border-hair py-10">
@@ -123,26 +108,7 @@ export default function Index({ products, archived }: Props) {
                     </ul>
                 )}
 
-                {products.last_page > 1 && (
-                    <nav
-                        aria-label="Halaman"
-                        className="flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-hair pt-5"
-                    >
-                        {products.prev_page_url && (
-                            <ButtonLink variant="plain" href={products.prev_page_url}>
-                                Sebelumnya
-                            </ButtonLink>
-                        )}
-                        <p className="text-muted">
-                            Halaman {products.current_page} dari {products.last_page}
-                        </p>
-                        {products.next_page_url && (
-                            <ButtonLink variant="plain" href={products.next_page_url}>
-                                Berikutnya
-                            </ButtonLink>
-                        )}
-                    </nav>
-                )}
+                <Pagination page={products} />
             </div>
         </div>
     );

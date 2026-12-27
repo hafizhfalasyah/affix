@@ -31,7 +31,7 @@ impl RunAiRequest {
             match ask(&request, &model).await {
                 Ok((response, usage)) => {
                     return ai_requests::succeed(
-                        request.id,
+                        &request,
                         response,
                         i32::try_from(usage.input_tokens)?,
                         i32::try_from(usage.output_tokens)?,

@@ -24,7 +24,7 @@ pub use evaluation::{Diagnosis, Evaluation, EvaluationFactory, Verdict};
 pub use media_file::{MediaFile, MediaFileFactory, MediaKind};
 pub use metric_snapshot::{MetricSnapshot, MetricSnapshotFactory, MetricSource};
 pub use performance_input::{PerformanceInput, PerformanceInputFactory};
-pub use product::{MaterialSource, Product, ProductFactory, ProductFacts};
+pub use product::{MaterialSource, Product, ProductFactory, ProductFacts, ProductOption};
 pub use tiktok_account::{TiktokAccount, TiktokAccountFactory};
 pub use trend_reference::{TrendReference, TrendReferenceFactory};
 pub use user::{User, UserFactory};

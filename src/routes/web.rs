@@ -4,8 +4,8 @@ use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use crate::http::handlers::{
-    ai_request_pastes, ai_request_retries, ai_tests, home, product_archives, product_photos, products, sessions,
-    settings,
+    ai_request_pastes, ai_request_retries, ai_tests, content_rejections, content_selections, contents, home, ideas,
+    product_archives, product_photos, products, sessions, settings, trend_references,
 };
 use crate::http::middleware::redirect_guests_from_unknown_urls;
 
@@ -30,6 +30,15 @@ pub fn routes(route: &mut Router) {
             .middleware(LimitUploads::megabytes(81));
         route.get("/product-photos/{media_file}", product_photos::show);
         route.delete("/product-photos/{media_file}", product_photos::destroy);
+
+        resource!(trend_references).except([Action::Show]);
+
+        route.get("/ideas", ideas::index);
+        route.post("/ideas", ideas::store);
+        route.get("/contents/{content}", contents::show);
+        route.post("/contents/{content}/selection", content_selections::store);
+        route.post("/contents/{content}/rejection", content_rejections::store);
+        route.delete("/contents/{content}/rejection", content_rejections::destroy);
 
         route.get("/settings", settings::index);
         route.post("/ai-tests", ai_tests::store);

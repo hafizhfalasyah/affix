@@ -131,21 +131,28 @@ pub async fn available_actions(content: &Content) -> laravel::Result<Vec<Availab
             continue;
         }
 
-        let locked_reason = match check_state(*action, content).await {
-            Ok(()) => None,
-            Err(error) => match error.downcast_ref::<TransitionError>() {
-                Some(missing) => Some(missing.to_string()),
-                None => return Err(error),
-            },
-        };
-
         actions.push(AvailableAction {
             action: *action,
-            locked_reason,
+            locked_reason: refusal(check_state(*action, content).await)?,
         });
     }
 
     Ok(actions)
+}
+
+/// Why a mode cannot be chosen now, or `None` when it can.
+pub async fn mode_lock(mode: Mode) -> laravel::Result<Option<String>> {
+    refusal(check_mode(mode).await)
+}
+
+fn refusal(result: laravel::Result<()>) -> laravel::Result<Option<String>> {
+    match result {
+        Ok(()) => Ok(None),
+        Err(error) => match error.downcast_ref::<TransitionError>() {
+            Some(refusal) => Ok(Some(refusal.to_string())),
+            None => Err(error),
+        },
+    }
 }
 
 /// Apply one row of the transition table and log it, or change nothing.
@@ -283,10 +290,7 @@ async fn apply(action: Action, to: ContentStatus, content: &mut Content) -> lara
 
     match action {
         Action::Select { mode } => {
-            if mode == Mode::Ai {
-                enabled_ai_settings().await?;
-            }
-
+            check_mode(mode).await?;
             changes = changes.mode(mode);
         }
         Action::Reject { reason } | Action::Archive { reason } => {
@@ -371,6 +375,14 @@ async fn apply(action: Action, to: ContentStatus, content: &mut Content) -> lara
 
 async fn product(content: &Content) -> laravel::Result<Product> {
     Product::find_or_fail(content.product_id).await
+}
+
+async fn check_mode(mode: Mode) -> laravel::Result<()> {
+    if mode == Mode::Ai {
+        enabled_ai_settings().await?;
+    }
+
+    Ok(())
 }
 
 async fn enabled_ai_settings() -> laravel::Result<AppSettings> {
