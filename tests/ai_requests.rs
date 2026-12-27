@@ -4,13 +4,16 @@ use std::thread;
 use std::time::Duration;
 
 use app::domain::ai_requests::{self, AiRequestError};
+use app::domain::brief::BriefError;
 use app::jobs::RunAiRequest;
-use app::models::{AiFailure, AiPurpose, AiRequest, AiRequestStatus, Content, Product};
+use app::models::{
+    AiFailure, AiPurpose, AiRequest, AiRequestStatus, Brief, BriefSource, Content, ContentStatus, Mode, Product,
+};
 use app::testing::{blocks_another_connection, committing_app};
 use laravel::db;
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::client::{self, Client};
-use laravel::model::create;
+use laravel::model::{create, update};
 use laravel::queue;
 use laravel::task;
 use laravel::testing::prelude::*;
@@ -241,7 +244,7 @@ async fn a_slow_answer_is_waited_for(_app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn a_target_has_one_running_request(_app: Application) -> laravel::Result<()> {
     let queue = queue::fake();
-    let content = Content::factory().create().await?;
+    let content = create!(Content::factory() { status: ContentStatus::Selected, mode: Mode::Manual }).await?;
     let product = Product::find_or_fail(content.product_id).await?;
     let other = Product::factory().create().await?;
     let test = || ai_requests::start(AiPurpose::Test, None, None, "uji");
@@ -503,6 +506,197 @@ async fn the_count_covers_requests_sent_today_in_wib(app: Application) -> larave
     }
 
     assert_eq!(ai_requests::sent_today().await?, 2);
+
+    Ok(())
+}
+
+/// The fixture without claims, so it is valid for every product.
+fn valid_brief() -> Value {
+    let mut brief: Value =
+        serde_json::from_str(include_str!("fixtures/brief_manual.json")).expect("the fixture is valid JSON");
+    brief["claims_used"] = json!([]);
+
+    brief
+}
+
+fn brief_without_a_tip() -> Value {
+    let mut brief = valid_brief();
+    brief["scenes"][1]["tip"] = json!("");
+
+    brief
+}
+
+async fn picked() -> laravel::Result<Content> {
+    create!(Content::factory() { status: ContentStatus::Selected, mode: Mode::Manual }).await
+}
+
+/// Run one brief request against the faked provider and return the stored row.
+async fn run_brief(content: &Content) -> laravel::Result<AiRequest> {
+    let request = ai_requests::start(
+        AiPurpose::Brief,
+        Some(content.product_id),
+        Some(content.id),
+        "data brief",
+    )
+    .await?;
+
+    AiRequest::find_or_fail(request.id).await
+}
+
+async fn briefs(content: &Content) -> laravel::Result<Vec<BriefSource>> {
+    Ok(content
+        .briefs()
+        .get()
+        .await?
+        .iter()
+        .map(|brief: &Brief| brief.source)
+        .collect())
+}
+
+async fn status(content: &Content) -> laravel::Result<ContentStatus> {
+    Ok(Content::find_or_fail(content.id).await?.status)
+}
+
+#[laravel::test]
+async fn a_valid_brief_becomes_active(_app: Application) -> laravel::Result<()> {
+    let http = client::fake().with(GEMINI, answer(valid_brief()));
+    let content = picked().await?;
+
+    let request = run_brief(&content).await?;
+
+    assert_eq!((request.status, request.error), (AiRequestStatus::Succeeded, None));
+    assert_eq!(briefs(&content).await?, [BriefSource::Ai]);
+    assert_eq!(status(&content).await?, ContentStatus::Briefed);
+    http.assert_sent_count(1);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_brief_that_breaks_a_rule_is_asked_for_again(_app: Application) -> laravel::Result<()> {
+    let http = client::fake().with(
+        GEMINI,
+        client::sequence()
+            .push(answer(brief_without_a_tip()))
+            .push(answer(valid_brief())),
+    );
+    let content = picked().await?;
+
+    let request = run_brief(&content).await?;
+
+    assert_eq!(request.status, AiRequestStatus::Succeeded);
+    assert_eq!((request.input_tokens, request.output_tokens), (Some(1_800), Some(600)));
+    assert_eq!(briefs(&content).await?, [BriefSource::Ai]);
+    http.assert_sent_count(2);
+    let second = http.sent()[1].data()["input"].to_string();
+    for part in [
+        "data brief",
+        "Tiga tes kaos hitam",
+        "scenes.1.tip",
+        "Adegan 2: tips wajib diisi.",
+    ] {
+        assert!(second.contains(part), "{part} is missing");
+    }
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_brief_that_stays_invalid_is_kept_as_a_draft(_app: Application) -> laravel::Result<()> {
+    // The second call may answer badly, not at all, or in the wrong shape...
+    for second in [
+        client::sequence()
+            .push(answer(brief_without_a_tip()))
+            .push(answer(brief_without_a_tip())),
+        client::sequence().push(answer(brief_without_a_tip())).push(429),
+        client::sequence()
+            .push(answer(brief_without_a_tip()))
+            .push(answer("Maaf, tidak bisa.")),
+    ] {
+        let http = client::fake().with(GEMINI, second);
+        let content = picked().await?;
+
+        let request = run_brief(&content).await?;
+
+        assert_eq!(request.status, AiRequestStatus::Failed);
+        assert_eq!(request.error, Some(AiFailure::InvalidOutput));
+        assert_eq!(request.response, Some(brief_without_a_tip()));
+        assert!(ai_requests::brief_draft(&content).await?.is_some());
+        assert!(briefs(&content).await?.is_empty());
+        assert_eq!(status(&content).await?, ContentStatus::Selected);
+        http.assert_sent_count(2);
+    }
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_failed_brief_can_be_retried_or_pasted(_app: Application) -> laravel::Result<()> {
+    let _http = client::fake().with(
+        GEMINI,
+        client::sequence().push(500).push(500).push(answer(valid_brief())),
+    );
+    let (retried, pasted) = (picked().await?, picked().await?);
+    let failed = run_brief(&retried).await?;
+    let request = run_brief(&pasted).await?;
+
+    ai_requests::retry(&failed).await?;
+    assert_eq!(briefs(&retried).await?, [BriefSource::Ai]);
+
+    let copied = ai_requests::copy_text(&request).expect("a brief request can be copied");
+    for part in [
+        "sutradara video pendek",
+        "\"on_screen_text\"",
+        "facts.size_chart",
+        "data brief",
+    ] {
+        assert!(copied.contains(part), "{part} is missing");
+    }
+
+    assert_eq!(
+        refusal(ai_requests::paste(&request, "{}").await),
+        AiRequestError::WrongShape
+    );
+    let refused = ai_requests::paste(&request, &brief_without_a_tip().to_string())
+        .await
+        .expect_err("the invalid brief was accepted");
+    let Some(BriefError::Invalid(problems)) = refused.downcast_ref() else {
+        panic!("unexpected error: {refused}");
+    };
+    assert_eq!(problems.len(), 1);
+    assert_eq!(problems[0].field, "scenes.1.tip");
+    assert_eq!(
+        AiRequest::find_or_fail(request.id).await?.status,
+        AiRequestStatus::Failed
+    );
+    assert!(briefs(&pasted).await?.is_empty());
+
+    ai_requests::paste(&request, &format!("Ini briefnya:\n{}", valid_brief())).await?;
+    assert_eq!(briefs(&pasted).await?, [BriefSource::Pasted]);
+    assert_eq!(status(&pasted).await?, ContentStatus::Briefed);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_brief_for_a_closed_content_is_refused_or_ignored(_app: Application) -> laravel::Result<()> {
+    let content = picked().await?;
+    let request = {
+        let _queue = queue::fake();
+        run_brief(&content).await?
+    };
+    update!(Content::query().filter(Content::id.eq(content.id)) { status: ContentStatus::Review }).await?;
+
+    // The answer that was already on its way is kept, but changes nothing...
+    ai_requests::succeed(&request, valid_brief(), 1, 1).await?;
+    assert_eq!(
+        AiRequest::find_or_fail(request.id).await?.status,
+        AiRequestStatus::Succeeded
+    );
+    assert!(briefs(&content).await?.is_empty());
+
+    let refused = run_brief(&content).await.expect_err("the request was accepted");
+    assert_eq!(refused.downcast_ref(), Some(&BriefError::NotOpen));
 
     Ok(())
 }

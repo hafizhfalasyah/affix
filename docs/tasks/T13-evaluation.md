@@ -7,7 +7,7 @@
 
 ## Scope
 - Implement diagnosis as pure functions, then the evaluation form with a suggested verdict and one lesson.
-- Feed recent lessons to `IdeaAgent` and `BriefAgent`.
+- Store the lessons. `IdeaAgent` and `BriefAgent` already read the latest ones through `lessons` in `ai/agents/mod.rs`.
 - Finish Home with one next step, in this order: paste a live link, due evaluation, review, production, brief, pick an idea, add a product.
 - Replace the status names typed into `pages/Home/Index.tsx` with `ContentStatus::label()` sent as props.
 - Suggest slots from the owner's data after 10 published videos.

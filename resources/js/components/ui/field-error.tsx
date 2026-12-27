@@ -7,7 +7,7 @@ interface Props {
 
 export function FieldError({ id, children }: Props) {
     return (
-        <p id={id} role="alert" className="flex gap-2 text-sm wrap-anywhere empty:-mt-2">
+        <p id={id} role="alert" className="flex gap-2 text-sm wrap-anywhere whitespace-pre-line empty:-mt-2">
             {children && (
                 <>
                     <IconAlertCircle aria-hidden="true" className="size-5 shrink-0 text-mark" />

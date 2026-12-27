@@ -30,6 +30,10 @@ pub enum TransitionError {
     #[status(422)]
     BriefMissing,
 
+    #[error("Brief aktif tidak memenuhi aturan. Sunting briefnya atau buat ulang.")]
+    #[status(422)]
+    BriefInvalid,
+
     #[error("Bahan produk belum ada. Tentukan sumber bahannya di halaman produk.")]
     #[status(422)]
     MaterialMissing,

@@ -30,6 +30,16 @@ pub struct Brief {
     pub content: BelongsTo<Content>,
 }
 
+/// The specification's example, with a claim that holds for every product.
+fn valid_payload() -> Value {
+    let mut payload: Value = serde_json::from_str(include_str!("../../tests/fixtures/brief_manual.json"))
+        .expect("the fixture is valid JSON");
+
+    payload["claims_used"] = json!([{ "claim": "Harga sesuai halaman produk", "source": "price_idr" }]);
+
+    payload
+}
+
 #[factory(Brief)]
 pub struct BriefFactory;
 
@@ -40,7 +50,7 @@ impl BriefFactory {
             version: 1,
             mode: Mode::Manual,
             source: BriefSource::Pasted,
-            payload: json!({ "schema_version": 1 }),
+            payload: valid_payload(),
         })
     }
 }

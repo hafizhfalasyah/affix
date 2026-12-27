@@ -127,6 +127,17 @@
         border-radius: 4px;
     }
 
+    /* Paper is always light, also when the screen is dark... */
+    @media print {
+        :root {
+            color-scheme: light;
+        }
+
+        html {
+            background: none;
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         *,
         *::before,

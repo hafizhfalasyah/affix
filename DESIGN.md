@@ -157,16 +157,16 @@ One radius, `rounded-control` (6 px), for buttons, fields, and panels. Sections 
 Label above, `muted` border, then an optional `muted` hint and the error below. An error adds a 2 px `mark` border, an icon, and announced text. Autofilled fields keep the same colors. Typed values stay, except passwords.
 
 ### Text area (`components/ui/text-area.tsx`)
-The text field for longer text. A list of facts is one text area with one item per line.
+The text field for longer text. It grows with its text up to 24rem, where the browser supports it. A list is one text area with one item per line.
 
 ### Field error (`components/ui/field-error.tsx`)
-The icon and announced text under every field, radio group, and upload.
+The icon and announced text under every field, radio group, and upload. Several problems in one field stand on separate lines.
 
 ### File picker (`pages/Products/Edit.tsx`)
 A 3.5rem label around a hidden file input, with a `muted` border. During an upload it is disabled and shows the percentage. Errors below name the file.
 
 ### Select field (`components/ui/select-field.tsx`)
-The text field around a native `<select>`, with its own arrow so the edge matches a text field. The first option names the empty choice, such as "Pilih produk" or "Semua produk".
+The text field around a native `<select>`, with its own arrow so the edge matches a text field. When the choice may stay empty, the first option names that, such as "Pilih produk" or "Semua produk".
 
 ### Radio group (`components/products/product-form.tsx`, `pages/Contents/Show.tsx`)
 Native radios in a `fieldset`, each at least 44 px high with a semibold label and one `muted` explanation. A locked choice stays visible but disabled, and its reason replaces the explanation.
@@ -179,6 +179,21 @@ A native `<dialog>` for deleting something: a `plain` trigger, a question as the
 
 ### Form section (`components/ui/form-section.tsx`)
 A `hair` line, the title and one explanation on the left, the fields on the right. Below 1024 px the title moves above the fields.
+
+### Copy button (`components/ui/copy-button.tsx`)
+A `plain` button named after what it copies, such as "Salin narasi", with the result announced below. When the browser refuses, the text appears in a read-only text area to copy by hand.
+
+### Brief view (`components/briefs/brief-view.tsx`)
+The seven parts of a brief as form sections, shared by the content page and the print view. The key message, the hooks, what to film, and what to say use `lead` in semibold, so they read at arm's length. Everything else is body text, under a `muted` label unless it follows its hook. Scenes are one ordered list with a native checkbox each: stacked on phones, three aligned columns from 1024 px and on paper. A tick lasts until the page reloads or the brief gets a new version.
+
+### Brief panel (`components/briefs/brief-panel.tsx`)
+Version and time in a `role="status"` region, then one row to change the brief and one to copy it. "Buat brief" is the page's primary button only while there is no brief; after that every action is `plain`. When a new version removes the pressed button, focus moves to the region. A refused AI answer lists its problems above the request, with a link to repair it.
+
+### Brief edit (`pages/Briefs/Edit.tsx`)
+One form section per part. The number and start of each scene are computed. Problems stand beside their fields, and after a refusal the first wrong field gets the focus.
+
+### Print (`pages/Briefs/Show.tsx`)
+Paper always uses the light colors, without the shell or the page's buttons. A scene never breaks across two pages.
 
 ### AI request status (`components/ai/ai-request-status.tsx`)
 The last AI request in a `role="status"` region: purpose and status in words, the reason and next step when it failed, and the time in WIB. A failure adds the `mark` icon. While pending it reloads the page's data every 2 seconds; after 20 seconds it names `laravel dev` as the likely cause. "Coba lagi", "Salin prompt", and "Simpan jawaban" are `plain`, so the page keeps its one primary button. When a button disappears with its status, focus moves to the region.
@@ -193,7 +208,7 @@ Lists sit on open ground: a `hair` line per row, the name as the link for the wh
 Semibold underlined text with the external icon. It opens a new tab and says so to screen readers.
 
 ### Content page (`pages/Contents/Show.tsx`)
-One page for a content in every status: title, angle, and status in words, then form sections for the plan, the score, and the actions. So far these are pick, reject, and reopen; a later status says that its next step is not available yet. The score is four rows of points out of 25. The AI's reason always shows, and the product values behind the other rows only until the idea is picked. After picking or reopening, the focus moves to the status, because the form disappears. Rejecting returns to Ide.
+One page for a content in every status: title, angle, and status in words, then form sections for the brief, the plan, the score, the actions, and the brief's versions. The brief shows once an idea is picked, and is read-only from Review on. So far the actions are pick, reject, and reopen. The score is four rows of points out of 25. The AI's reason always shows, and the product values behind the other rows only until the idea is picked. After picking or reopening, the focus moves to the status, because the form disappears. Rejecting returns to Ide.
 
 ### Page header (`components/ui/page-header.tsx`)
 A title and one lead sentence.

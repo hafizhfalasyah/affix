@@ -2,7 +2,7 @@
 
 use laravel::ai::{Agent, Schema};
 use laravel::config::ai::{Ai, ProviderConfig};
-use laravel::db::{self, Condition};
+use laravel::db::{self, Builder, Condition};
 use laravel::errors::Status;
 use laravel::model::{create, update};
 use laravel::time::Timestamp;
@@ -10,10 +10,12 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
+use crate::ai::agents::brief_agent::{self, BriefAgent};
 use crate::ai::agents::idea_agent::{IdeaAgent, IdeaOutput};
+use crate::domain::brief::{self, BriefError, BriefPayload, Problem};
 use crate::domain::ideas;
 use crate::jobs::RunAiRequest;
-use crate::models::{AiFailure, AiPurpose, AiRequest, AiRequestStatus, Product};
+use crate::models::{AiFailure, AiPurpose, AiRequest, AiRequestStatus, Brief, BriefSource, Content, Product};
 
 /// Why a request or a pasted answer was refused, in words the owner can act on.
 #[derive(Clone, Debug, PartialEq, thiserror::Error, Status)]
@@ -107,6 +109,10 @@ pub async fn start(
     let request = db::transaction(async |tx| {
         lock_product(product_id).await?;
 
+        if purpose == AiPurpose::Brief && !brief::is_open(&find_content(content_id).await?) {
+            return Err(BriefError::NotOpen.into());
+        }
+
         // A connection test has no row of its own to lock, so two starts take turns on the table...
         db::query!(tx, "LOCK TABLE ai_requests IN SHARE ROW EXCLUSIVE MODE")
             .statement()
@@ -156,20 +162,32 @@ pub async fn start(
     Ok(request)
 }
 
-/// Send a failed request again as a new row with the same prompt.
+/// Send a failed request again as a new row. A brief gets a new prompt, because its claims must
+/// match the product as it is now.
 pub async fn retry(request: &AiRequest) -> laravel::Result<AiRequest> {
     if !can_retry(request) {
         return Err(AiRequestError::CannotRetry.into());
     }
 
-    start(request.purpose, request.product_id, request.content_id, &request.prompt).await
+    let prompt = match request.purpose {
+        AiPurpose::Brief => {
+            let content = find_content(request.content_id).await?;
+            let product = Product::find_or_fail(content.product_id).await?;
+
+            brief_agent::prompt_for(&content, &product).await?
+        }
+        AiPurpose::Ideas | AiPurpose::Test => request.prompt.clone(),
+    };
+
+    start(request.purpose, request.product_id, request.content_id, &prompt).await
 }
 
 /// Store the answer of another AI chat, checked like an answer from the provider.
 pub async fn paste(request: &AiRequest, answer: &str) -> laravel::Result<()> {
     let response = match request.purpose {
         AiPurpose::Ideas => read_answer::<IdeaOutput>(answer)?,
-        AiPurpose::Brief | AiPurpose::Test => return Err(AiRequestError::NothingToPaste.into()),
+        AiPurpose::Brief => read_answer::<BriefPayload>(answer)?,
+        AiPurpose::Test => return Err(AiRequestError::NothingToPaste.into()),
     };
 
     db::transaction(async |_| {
@@ -188,7 +206,7 @@ pub async fn paste(request: &AiRequest, answer: &str) -> laravel::Result<()> {
             return Err(AiRequestError::AlreadyAnswered.into());
         }
 
-        use_answer(request, response).await
+        use_answer(request, BriefSource::Pasted, response).await
     })
     .await
 }
@@ -201,7 +219,8 @@ pub fn copy_text(request: &AiRequest) -> Option<String> {
 
     let (instructions, schema) = match request.purpose {
         AiPurpose::Ideas => (IdeaAgent.instructions(), IdeaOutput::schema()),
-        AiPurpose::Brief | AiPurpose::Test => return None,
+        AiPurpose::Brief => (BriefAgent.instructions(), BriefPayload::schema()),
+        AiPurpose::Test => return None,
     };
 
     Some(format!(
@@ -217,7 +236,8 @@ pub async fn mark_sent(id: u64, model: &str) -> laravel::Result<bool> {
     Ok(marked == 1)
 }
 
-/// Store the provider's answer, unless another one came first.
+/// Store the provider's answer, unless another one came first. A brief that breaks the rules fails, but its
+/// text is kept so the owner can repair it.
 pub async fn succeed(
     request: &AiRequest,
     response: Value,
@@ -227,19 +247,35 @@ pub async fn succeed(
     db::transaction(async |_| {
         lock_product(request.product_id).await?;
 
+        let is_valid = match request.purpose {
+            AiPurpose::Brief => brief_problems(request, &serde_json::from_value(response.clone())?)
+                .await?
+                .is_empty(),
+            AiPurpose::Ideas | AiPurpose::Test => true,
+        };
+
         let stored = update!(AiRequest::query().filter(is_waiting(request.id)) {
-            status: AiRequestStatus::Succeeded,
+            status: if is_valid {
+                AiRequestStatus::Succeeded
+            } else {
+                AiRequestStatus::Failed
+            },
+            error: (!is_valid).then_some(AiFailure::InvalidOutput),
             response: Some(response.clone()),
             input_tokens: Some(input_tokens),
             output_tokens: Some(output_tokens),
         })
         .await?;
 
-        if stored == 0 {
+        if stored == 0 || !is_valid {
             return Ok(());
         }
 
-        use_answer(request, response).await
+        match use_answer(request, BriefSource::Ai, response).await {
+            // The content moved on while the provider was thinking, so nothing needs this brief...
+            Err(error) if error.downcast_ref() == Some(&BriefError::NotOpen) => Ok(()),
+            result => result,
+        }
     })
     .await
 }
@@ -254,6 +290,67 @@ pub async fn fail(id: u64, failure: AiFailure) -> laravel::Result<()> {
     Ok(())
 }
 
+/// The rules a brief answer breaks, for asking the provider again.
+pub async fn brief_problems(request: &AiRequest, payload: &BriefPayload) -> laravel::Result<Vec<Problem>> {
+    brief::problems_for(&find_content(request.content_id).await?, payload).await
+}
+
+/// The newest brief request of a content while the owner still waits for it or has to act on it.
+pub async fn open_brief_request(content: &Content) -> laravel::Result<Option<AiRequest>> {
+    let Some(request) = brief_requests(content).first().await? else {
+        return Ok(None);
+    };
+    let is_open = match request.status {
+        AiRequestStatus::Pending => true,
+        AiRequestStatus::Failed => is_after_newest_brief(&request, content).await?,
+        AiRequestStatus::Succeeded | AiRequestStatus::Pasted => false,
+    };
+
+    Ok(is_open.then_some(request))
+}
+
+/// The draft that waits for the owner's repair, unless a later version made it irrelevant.
+pub async fn open_brief_draft(content: &Content) -> laravel::Result<Option<BriefPayload>> {
+    match newest_draft(content).await? {
+        Some(request) if is_after_newest_brief(&request, content).await? => read_draft(request),
+        _ => Ok(None),
+    }
+}
+
+/// The newest draft, also after a later version. The repair form must not disappear under the owner.
+pub async fn brief_draft(content: &Content) -> laravel::Result<Option<BriefPayload>> {
+    match newest_draft(content).await? {
+        Some(request) => read_draft(request),
+        None => Ok(None),
+    }
+}
+
+/// The newest brief answer that failed the rules, also when a later request failed without one.
+async fn newest_draft(content: &Content) -> laravel::Result<Option<AiRequest>> {
+    brief_requests(content)
+        .filter(AiRequest::status.eq(AiRequestStatus::Failed))
+        .filter(AiRequest::response.is_not_null())
+        .first()
+        .await
+}
+
+fn read_draft(request: AiRequest) -> laravel::Result<Option<BriefPayload>> {
+    Ok(request.response.map(serde_json::from_value).transpose()?)
+}
+
+fn brief_requests(content: &Content) -> Builder<AiRequest> {
+    AiRequest::query()
+        .filter(AiRequest::content_id.eq(content.id))
+        .filter(AiRequest::purpose.eq(AiPurpose::Brief))
+        .order_by(AiRequest::id.desc())
+}
+
+async fn is_after_newest_brief(request: &AiRequest, content: &Content) -> laravel::Result<bool> {
+    let newest = content.briefs().order_by(Brief::version.desc()).first().await?;
+
+    Ok(newest.is_none_or(|brief| request.updated_at > brief.created_at))
+}
+
 async fn lock_product(product_id: Option<u64>) -> laravel::Result<()> {
     match product_id {
         Some(product_id) => Product::lock(product_id).await,
@@ -262,7 +359,7 @@ async fn lock_product(product_id: Option<u64>) -> laravel::Result<()> {
 }
 
 /// Create what the answer is for, in the transaction that accepts it, so it happens exactly once.
-async fn use_answer(request: &AiRequest, response: Value) -> laravel::Result<()> {
+async fn use_answer(request: &AiRequest, source: BriefSource, response: Value) -> laravel::Result<()> {
     match (request.purpose, request.product_id) {
         (AiPurpose::Ideas, Some(product_id)) => {
             let product = Product::find_or_fail(product_id).await?;
@@ -270,8 +367,22 @@ async fn use_answer(request: &AiRequest, response: Value) -> laravel::Result<()>
             ideas::store(&product, &request.prompt, serde_json::from_value(response)?).await
         }
         (AiPurpose::Ideas, None) => Err(laravel::Error::msg("an idea request needs a product")),
-        (AiPurpose::Brief | AiPurpose::Test, _) => Ok(()),
+        (AiPurpose::Brief, _) => {
+            let content = find_content(request.content_id).await?;
+
+            let payload = serde_json::from_value(response)?;
+
+            // On the heap, because deeply nested futures overflow the stack of a debug build...
+            Box::pin(brief::store(content.id, source, &payload)).await.map(drop)
+        }
+        (AiPurpose::Test, _) => Ok(()),
     }
+}
+
+async fn find_content(content_id: Option<u64>) -> laravel::Result<Content> {
+    let content_id = content_id.ok_or_else(|| laravel::Error::msg("a brief request needs a content"))?;
+
+    Content::find_or_fail(content_id).await
 }
 
 /// Only a waiting request takes an answer or a failure, so whichever comes first stays.

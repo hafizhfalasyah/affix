@@ -1,10 +1,14 @@
 use laravel::inertia::{self, Page, props};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
+use laravel::time::Timestamp;
 use serde::Serialize;
 
+use crate::domain::ai_requests::{AiRequestView, open_brief_draft, open_brief_request};
+use crate::domain::brief::{is_open, material_warning, problems_for};
 use crate::domain::content_status::{available_actions, mode_lock};
-use crate::models::{Content, ContentStatus, Mode, Product};
+use crate::http::handlers::briefs::BriefDetail;
+use crate::models::{Brief, Content, ContentStatus, Mode, Product};
 
 #[derive(Serialize)]
 struct ContentDetail {
@@ -39,11 +43,22 @@ struct SimilarContent {
 }
 
 #[derive(Serialize)]
+struct BriefVersion {
+    id: u64,
+    version: i16,
+    source_label: &'static str,
+    created_at: Timestamp,
+    is_active: bool,
+}
+
+#[derive(Serialize)]
 struct ModeOption {
     value: Mode,
     label: &'static str,
     locked_reason: Option<String>,
 }
+
+const MAX_VERSIONS: u64 = 20;
 
 pub async fn show(content: Content) -> laravel::Result<Page> {
     let product = Product::find_or_fail(content.product_id).await?;
@@ -51,6 +66,7 @@ pub async fn show(content: Content) -> laravel::Result<Page> {
         id: similar.id,
         title: similar.title,
     });
+    let material_warning = material_warning(&product);
     // A picked content keeps its score, so today's product data no longer explains it...
     let basis = match content.status {
         ContentStatus::Idea | ContentStatus::Rejected => Some(Basis {
@@ -61,6 +77,40 @@ pub async fn show(content: Content) -> laravel::Result<Page> {
         }),
         _ => None,
     };
+    let brief = content
+        .briefs()
+        .filter(Brief::is_active.eq(true))
+        .first()
+        .await?
+        .map(|brief| BriefDetail::new(brief, material_warning))
+        .transpose()?;
+    let versions: Vec<_> = content
+        .briefs()
+        .order_by(Brief::version.desc())
+        .limit(MAX_VERSIONS)
+        .get()
+        .await?
+        .into_iter()
+        .map(|brief| BriefVersion {
+            id: brief.id,
+            version: brief.version,
+            source_label: brief.source.label(),
+            created_at: brief.created_at,
+            is_active: brief.is_active,
+        })
+        .collect();
+    let can_change_brief = is_open(&content);
+    let brief_request = if can_change_brief {
+        open_brief_request(&content).await?
+    } else {
+        None
+    };
+    let mut draft_problems = None;
+
+    if can_change_brief && let Some(draft) = open_brief_draft(&content).await? {
+        draft_problems = Some(problems_for(&content, &draft).await?);
+    }
+
     let actions = available_actions(&content).await?;
     let mut mode_options = Vec::new();
 
@@ -80,6 +130,12 @@ pub async fn show(content: Content) -> laravel::Result<Page> {
             similar_to,
             actions,
             mode_options,
+            brief,
+            versions,
+            can_change_brief,
+            material_warning,
+            draft_problems,
+            brief_request => brief_request.as_ref().map(AiRequestView::from),
             content => ContentDetail {
                 id: content.id,
                 title: content.title,

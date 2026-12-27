@@ -1,12 +1,16 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { type FormEvent, useRef } from 'react';
 
+import type { AiRequest } from '@/components/ai/ai-request-status';
+import { BriefPanel, type BriefPanelProps } from '@/components/briefs/brief-panel';
+import type { Brief } from '@/components/briefs/brief-view';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field-error';
 import { FormSection } from '@/components/ui/form-section';
 import { PageHeader } from '@/components/ui/page-header';
 import { TextArea } from '@/components/ui/text-area';
 import { AppLayout } from '@/layouts/app-layout';
+import { formatDateTime } from '@/lib/date';
 import { formatNumber, formatRupiah } from '@/lib/rupiah';
 
 interface Content {
@@ -51,6 +55,14 @@ interface AvailableAction {
     locked_reason: string | null;
 }
 
+interface Version {
+    id: number;
+    version: number;
+    source_label: string;
+    created_at: string;
+    is_active: boolean;
+}
+
 interface Props {
     content: Content;
     breakdown: Breakdown;
@@ -58,6 +70,12 @@ interface Props {
     similar_to: { id: number; title: string } | null;
     actions: AvailableAction[];
     mode_options: ModeOption[];
+    brief: Brief | null;
+    versions: Version[];
+    can_change_brief: boolean;
+    material_warning: string | null;
+    draft_problems: BriefPanelProps['draftProblems'];
+    brief_request: AiRequest | null;
 }
 
 interface ActionProps {
@@ -241,7 +259,44 @@ function Reopen({ contentId, onDone }: ActionProps) {
     );
 }
 
-export default function Show({ content, breakdown, basis, similar_to, actions, mode_options }: Props) {
+function Versions({ versions }: { versions: Version[] }) {
+    return (
+        <FormSection
+            title="Versi brief"
+            about="Paling banyak 20 versi terbaru. Versi lama bisa dibuka dan dipakai lagi."
+        >
+            <ul>
+                {versions.map(({ id, version, source_label, created_at, is_active }) => (
+                    <li key={id} className="flex flex-wrap items-baseline gap-x-6 border-t border-hair py-2">
+                        <Link href={`/briefs/${id}`} className={`${textLink} flex min-h-11 items-center`}>
+                            Versi {version}
+                        </Link>
+                        <span>
+                            {source_label}
+                            {is_active && ', dipakai sekarang'}
+                        </span>
+                        <span className="text-sm text-muted">{formatDateTime(created_at)}</span>
+                    </li>
+                ))}
+            </ul>
+        </FormSection>
+    );
+}
+
+export default function Show({
+    content,
+    breakdown,
+    basis,
+    similar_to,
+    actions,
+    mode_options,
+    brief,
+    versions,
+    can_change_brief,
+    material_warning,
+    draft_problems,
+    brief_request,
+}: Props) {
     const statusRef = useRef<HTMLParagraphElement>(null);
     const selectAction = actions.find(({ action }) => action === 'select');
     const can = (name: string) => actions.some(({ action }) => action === name);
@@ -264,6 +319,16 @@ export default function Show({ content, breakdown, basis, similar_to, actions, m
             </div>
 
             <div>
+                {(brief || can_change_brief) && (
+                    <BriefPanel
+                        contentId={content.id}
+                        brief={brief}
+                        request={brief_request}
+                        draftProblems={draft_problems}
+                        materialWarning={material_warning}
+                        canChange={can_change_brief}
+                    />
+                )}
                 <Plan content={content} similar={similar_to} />
                 <Score total={content.score} breakdown={breakdown} basis={basis} />
                 {selectAction && (
@@ -285,11 +350,7 @@ export default function Show({ content, breakdown, basis, similar_to, actions, m
                         <Reopen contentId={content.id} onDone={focusStatus} />
                     </FormSection>
                 )}
-                {!selectAction && !can('reject') && !can('reopen') && (
-                    <FormSection title="Langkah berikutnya" about="Status konten ini sudah tersimpan.">
-                        <p>Pembuatan brief dan produksi belum tersedia.</p>
-                    </FormSection>
-                )}
+                {versions.length > 0 && <Versions versions={versions} />}
             </div>
         </div>
     );

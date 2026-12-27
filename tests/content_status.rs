@@ -468,6 +468,22 @@ async fn confirming_needs_an_active_brief_for_the_same_mode(_app: Application) -
 }
 
 #[laravel::test]
+async fn confirming_needs_a_valid_brief(_app: Application) -> laravel::Result<()> {
+    let wrong_shape = bare(ContentStatus::Selected).await?;
+    let wrong_duration = bare(ContentStatus::Selected).await?;
+
+    create!(Brief::factory() { content: &wrong_shape, payload: json!({ "schema_version": 1 }) }).await?;
+    create!(Brief::factory() { content: &wrong_duration }).await?;
+    update!(Content::query().filter(Content::id.eq(wrong_duration.id)) { target_duration_sec: 30 }).await?;
+
+    for content in [wrong_shape, wrong_duration] {
+        assert_refused(&content, Action::ConfirmBrief, TransitionError::BriefInvalid).await?;
+    }
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn manual_production_needs_material(_app: Application) -> laravel::Result<()> {
     let content = ready(ContentStatus::Briefed).await?;
 

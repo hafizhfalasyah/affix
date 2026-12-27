@@ -184,7 +184,7 @@ GEMINI_API_KEY=kunci-anda
 4. Hentikan `laravel dev` dengan Ctrl+C, jalankan `laravel migrate`, lalu jalankan `laravel dev` lagi.
 5. Buka **Pengaturan**, lalu klik **Uji sambungan AI**. Statusnya harus menjadi berhasil dan angka permintaan hari ini bertambah.
 
-Tanpa kunci, aplikasi tetap berjalan. Permintaan ide yang gagal, misalnya karena kuota habis, bisa diselesaikan dengan salin-tempel di layar **Ide**: klik **Salin prompt**, tempel ke aplikasi AI lain, lalu tempel jawabannya ke kolom **Tempel jawaban AI** dan klik **Simpan jawaban**. Uji sambungan tidak memakai salin-tempel.
+Tanpa kunci, aplikasi tetap berjalan. Permintaan ide atau brief yang gagal, misalnya karena kuota habis, bisa diselesaikan dengan salin-tempel di layar **Ide** atau di halaman kontennya: klik **Salin prompt**, tempel ke aplikasi AI lain, lalu tempel jawabannya ke kolom **Tempel jawaban AI** dan klik **Simpan jawaban**. Uji sambungan tidak memakai salin-tempel.
 
 ### Sebelum T10: Telegram
 1. Di Telegram, cari **@BotFather** yang bercentang biru, lalu kirim `/newbot`.
@@ -240,7 +240,7 @@ Target user baru bisa butuh waktu sampai satu jam untuk muncul. Susunan menu Tik
 | "Kesalahan 500" setelah tugas baru selesai | Jalankan `laravel migrate:status`. Jika ada yang `pending`, jalankan `laravel migrate`, lalu coba lagi. `laravel dev` tidak memperbarui database |
 | Database tidak tersambung | Tekan Win+R, ketik `services.msc`, lalu jalankan layanan PostgreSQL |
 | Push ditolak hook | Baca alasannya di layar. Jangan pakai `--no-verify`. Ketik `/save <tugas>` agar agen menyelesaikannya |
-| Kuota Gemini habis | Tunggu kuota terisi lagi, atau selesaikan permintaan ide dengan salin-tempel di layar Ide. Sisa kuota ada di tautan AI Studio pada layar Pengaturan |
+| Kuota Gemini habis | Tunggu kuota terisi lagi, atau selesaikan permintaannya dengan salin-tempel: ide di layar Ide, brief di halaman kontennya. Sisa kuota ada di tautan AI Studio pada layar Pengaturan |
 | Permintaan AI terus menunggu | Pastikan `laravel dev` masih berjalan. Program itu yang mengirim permintaannya. Saat Gemini padat, tunggu sampai 4 menit: setelah 2 menit tanpa jawaban, AFFIX mencoba model yang lebih ringan |
 
 ## 7. Memakai aplikasi
@@ -253,3 +253,13 @@ Target user baru bisa butuh waktu sampai satu jam untuk muncul. Susunan menu Tik
 5. Klik **Pilih ide** dengan mode Manual, atau isi alasan lalu klik **Tolak ide**. Ide yang ditolak ada di saringan **Ditolak** dan bisa dikembalikan. Mode AI masih terkunci.
 
 Skor ide yang belum dipilih ikut berubah saat data produk disimpan. Skor ide yang sudah dipilih tetap. Ide dari produk yang diarsipkan tidak ditampilkan sampai produknya dikembalikan.
+
+### Brief
+1. Buka konten yang sudah dipilih, lalu klik **Buat brief**. Daftar konten belum ada, jadi simpan alamat halamannya di bookmark supaya bisa kembali.
+2. Tunggu sampai brief muncul. Kalau sah, status konten berubah sendiri dari Terpilih menjadi Brief siap. Klaim hanya boleh memakai data produk yang sudah diisi.
+3. Baca dari **Persiapan** sampai **Upload**. Centang pada adegan hanya penanda saat merekam dan hilang saat halaman dimuat ulang atau brief berganti versi.
+4. Klik **Pakai hook ini** untuk mengganti hook. Gerakan, teks layar, dan narasi adegan 1 ikut diganti. Hook yang terlalu panjang untuk adegan 1 ditolak beserta alasannya.
+5. Klik **Sunting** untuk mengubah isinya, atau **Buat ulang dengan AI** untuk meminta yang baru. Setiap perubahan menjadi versi baru. Versi lama ada di **Versi brief** dan bisa disunting menjadi versi baru.
+6. Pakai **Salin narasi**, **Salin caption**, atau **Salin brief lengkap** untuk memindahkan teksnya, dan **Tampilan cetak** lalu **Cetak brief** untuk mencetaknya.
+
+Kalau jawaban AI melanggar aturan dua kali, halaman konten menampilkan masalahnya. Klik **Perbaiki sendiri** untuk membetulkannya di formulir. Kalau sumber bahan produk masih kosong, brief tetap bisa dibuat, tetapi produksi belum bisa dimulai.

@@ -1,5 +1,5 @@
 use laravel::ai::Schema;
-use laravel::db;
+use laravel::db::{self, col};
 use laravel::model::{BelongsTo, Faker, HasMany, HasOne, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
@@ -118,6 +118,19 @@ pub struct Content {
     pub costs: HasMany<Cost>,
     #[has_one]
     pub evaluation: HasOne<Option<Evaluation>>,
+}
+
+impl Content {
+    /// Lock a content and load it, because model queries cannot lock.
+    pub async fn find_locked(id: u64) -> laravel::Result<Self> {
+        db::table("contents")
+            .filter(col("id").eq(id))
+            .lock_for_update()
+            .value::<i64>("id")
+            .await?;
+
+        Self::find_or_fail(id).await
+    }
 }
 
 #[factory(Content)]

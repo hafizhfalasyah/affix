@@ -9,7 +9,7 @@ interface Props extends TextareaHTMLAttributes<HTMLTextAreaElement> {
     error?: string;
 }
 
-export function TextArea({ id, label, hint, error, ...props }: Props) {
+export function TextArea({ id, label, hint, error, rows = 4, ...props }: Props) {
     return (
         <div className="flex flex-col gap-2">
             <label htmlFor={id} className="font-semibold">
@@ -18,10 +18,12 @@ export function TextArea({ id, label, hint, error, ...props }: Props) {
             <textarea
                 id={id}
                 name={id}
-                rows={4}
+                rows={rows}
+                // Growing with the text ignores `rows`, so the same height becomes the minimum...
+                style={{ minHeight: `calc(${rows}lh + 1.875rem)` }}
                 aria-invalid={error !== undefined}
                 aria-describedby={`${id}-hint ${id}-error`}
-                className="w-full rounded-control border border-muted bg-sheet px-4 py-3.5 aria-invalid:border-2 aria-invalid:border-mark"
+                className="field-sizing-content max-h-96 w-full rounded-control border border-muted bg-sheet px-4 py-3.5 aria-invalid:border-2 aria-invalid:border-mark"
                 {...props}
             />
             {hint && (

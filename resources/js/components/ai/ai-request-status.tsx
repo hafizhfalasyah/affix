@@ -1,11 +1,11 @@
 import { useForm, usePoll } from '@inertiajs/react';
 import IconAlertCircle from '@tabler/icons-react/icons/IconAlertCircle';
 import IconCheck from '@tabler/icons-react/icons/IconCheck';
-import IconCopy from '@tabler/icons-react/icons/IconCopy';
 import IconRefresh from '@tabler/icons-react/icons/IconRefresh';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { CopyButton } from '@/components/ui/copy-button';
 import { FieldError } from '@/components/ui/field-error';
 import { TextArea } from '@/components/ui/text-area';
 import { formatDateTime } from '@/lib/date';
@@ -48,17 +48,7 @@ function useWaiting(request: AiRequest | null) {
 }
 
 function CopyPaste({ id, copyText, onSaved }: { id: number; copyText: string; onSaved: () => void }) {
-    const [copied, setCopied] = useState<boolean>();
     const { data, setData, post, processing, errors } = useForm({ answer: '' });
-
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(copyText);
-            setCopied(true);
-        } catch {
-            setCopied(false);
-        }
-    };
 
     const save = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -75,24 +65,8 @@ function CopyPaste({ id, copyText, onSaved }: { id: number; copyText: string; on
             <div className="flex flex-col items-start gap-2">
                 <p className="font-semibold">Pakai AI lain</p>
                 <p>Salin prompt ini ke aplikasi AI apa saja, lalu tempel jawabannya di sini.</p>
-                <Button variant="plain" type="button" onClick={copy}>
-                    <IconCopy aria-hidden="true" className="size-5" />
-                    Salin prompt
-                </Button>
-                <p role="status" className="text-sm empty:hidden">
-                    {copied === true && 'Prompt tersalin.'}
-                    {copied === false && 'Browser menolak menyalin. Salin sendiri dari kolom di bawah.'}
-                </p>
+                <CopyButton label="Prompt" text={copyText} />
             </div>
-            {copied === false && (
-                <TextArea
-                    id={`prompt-${id}`}
-                    label="Prompt"
-                    readOnly
-                    value={copyText}
-                    onFocus={(event) => event.target.select()}
-                />
-            )}
             <TextArea
                 id="answer"
                 label="Tempel jawaban AI"

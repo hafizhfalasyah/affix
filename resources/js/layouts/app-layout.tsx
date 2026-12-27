@@ -21,7 +21,7 @@ function Notice() {
     return (
         <div
             role="status"
-            className="pointer-events-none fixed inset-x-5 bottom-18 z-10 flex justify-center md:inset-x-10 md:bottom-8 md:justify-end"
+            className="pointer-events-none fixed inset-x-5 bottom-18 z-10 flex justify-center print:hidden md:inset-x-10 md:bottom-8 md:justify-end"
         >
             {flash.notice && flash !== expired && (
                 <p className="rounded-control bg-ink px-5 py-3.5 font-semibold text-sheet">{flash.notice}</p>
@@ -64,12 +64,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <>
             <a
                 href="#isi"
-                className="fixed top-2 left-2 z-40 -translate-y-20 rounded-control bg-ink px-5 py-3 font-semibold text-sheet focus:translate-y-0"
+                className="print:hidden fixed top-2 left-2 z-40 -translate-y-20 rounded-control bg-ink px-5 py-3 font-semibold text-sheet focus:translate-y-0"
             >
                 Langsung ke isi
             </a>
 
-            <header>
+            <header className="print:hidden">
                 <Link
                     href="/"
                     aria-label="AFFIX, ke Beranda"
@@ -110,7 +110,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 </div>
             </header>
 
-            <main ref={mainRef} id="isi" tabIndex={-1} className="outline-none max-md:pb-14">
+            <main ref={mainRef} id="isi" tabIndex={-1} className="outline-none max-md:pb-14 print:pb-0">
                 {children}
             </main>
             <Notice />

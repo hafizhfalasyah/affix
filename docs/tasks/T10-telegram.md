@@ -7,7 +7,7 @@
 
 ## Scope
 - Add connection settings: instructions, find chat, choose chat, send test.
-- Add a send button to the brief. Split messages by section and send them in order through a job.
+- Add a send button to the brief. Split messages by section and send them in order through a job. `sections` in `domain/brief/text.rs` already gives the title and text of each section, and the material warning.
 
 ## Done when
 - Long briefs split at section boundaries and special characters are safe.

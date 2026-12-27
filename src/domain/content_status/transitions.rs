@@ -4,6 +4,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
+use crate::domain::brief::{BriefPayload, problems_for};
 use crate::domain::content_status::{TransitionError, required_checks};
 use crate::models::{
     AppSettings, Brief, Content, ContentStatus, ContentStatusLog, Cost, CostKind, Diagnosis, Evaluation,
@@ -158,14 +159,7 @@ fn refusal(result: laravel::Result<()>) -> laravel::Result<Option<String>> {
 /// Apply one row of the transition table and log it, or change nothing.
 pub async fn transition(content_id: u64, action: Action) -> laravel::Result<Content> {
     db::transaction(async |_| {
-        // Model queries cannot lock, so lock the row first and then load it.
-        db::table("contents")
-            .filter(col("id").eq(content_id))
-            .lock_for_update()
-            .value::<i64>("id")
-            .await?;
-
-        let mut content = Content::find_or_fail(content_id).await?;
+        let mut content = Content::find_locked(content_id).await?;
         let from = content.status;
         let kind = action.kind();
         let to = kind
@@ -199,20 +193,19 @@ async fn check_state(action: ActionKind, content: &Content) -> laravel::Result<(
             }
         }
         ActionKind::ConfirmBrief => {
-            let has_brief = match content.mode {
-                Some(mode) => {
-                    Brief::query()
-                        .filter(Brief::content_id.eq(content.id))
-                        .filter(Brief::is_active.eq(true))
-                        .filter(Brief::mode.eq(mode))
-                        .exists()
-                        .await?
-                }
-                None => false,
-            };
+            let mode = content.mode.ok_or(TransitionError::BriefMissing)?;
+            let brief = content
+                .briefs()
+                .filter(Brief::is_active.eq(true))
+                .filter(Brief::mode.eq(mode))
+                .first()
+                .await?
+                .ok_or(TransitionError::BriefMissing)?;
+            let payload: BriefPayload =
+                serde_json::from_value(brief.payload).map_err(|_| TransitionError::BriefInvalid)?;
 
-            if !has_brief {
-                return Err(TransitionError::BriefMissing.into());
+            if !problems_for(content, &payload).await?.is_empty() {
+                return Err(TransitionError::BriefInvalid.into());
             }
         }
         ActionKind::StartProduction => {

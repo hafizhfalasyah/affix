@@ -2,7 +2,8 @@ use laravel::ai::{Agent, Schema};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::models::{Content, ContentFormat, Evaluation, HookType, Objective, Product, TrendReference};
+use crate::ai::agents::{lessons, product_data, references};
+use crate::models::{Content, ContentFormat, HookType, Objective, Product};
 
 const MAX_REFERENCES: u64 = 5;
 const MAX_CONTENTS: u64 = 20;
@@ -57,57 +58,23 @@ impl Agent for IdeaAgent {
     }
 }
 
-/// Everything the AI service may know about a product. Google may keep what it receives, so links,
-/// the shop, the permission note, costs, and commission stay out.
 pub async fn prompt_for(product: &Product) -> laravel::Result<String> {
-    // The product's own references come first, then the general ones...
-    let references = TrendReference::query()
-        .filter(TrendReference::product_id.eq(product.id) | TrendReference::product_id.is_null())
-        .order_by(TrendReference::product_id.asc())
-        .order_by(TrendReference::id.desc())
-        .limit(MAX_REFERENCES)
-        .get()
-        .await?;
     let contents = product
         .contents()
         .order_by(Content::id.desc())
         .limit(MAX_CONTENTS)
         .get()
         .await?;
-    let lessons = Evaluation::query()
-        .order_by(Evaluation::id.desc())
-        .limit(MAX_LESSONS)
-        .get()
-        .await?;
 
     let data = json!({
-        "produk": {
-            "nama": product.name,
-            "kategori": product.category,
-            "harga_rupiah": product.price_idr,
-            "penilaian": product.rating,
-            "jumlah_terjual": product.sold_count,
-            "fakta": {
-                "warna": product.facts.colors,
-                "bahan": product.facts.materials,
-                "ukuran": product.facts.sizes,
-                "fitur": product.facts.features,
-                "tabel_ukuran": product.facts.size_chart,
-            },
-            "catatan_pembeli": product.buyer_notes,
-            "sumber_bahan": product.material_source.label(),
-        },
-        "referensi": references.iter().map(|reference| json!({
-            "hook": reference.hook_note,
-            "format": reference.format_note,
-            "alasan_berhasil": reference.why_it_works,
-        })).collect::<Vec<Value>>(),
+        "produk": product_data(product),
+        "referensi": references(product, MAX_REFERENCES).await?,
         "konten_sebelumnya": contents.iter().map(|content| json!({
             "id": content.id,
             "judul": content.title,
             "sudut": content.angle,
         })).collect::<Vec<Value>>(),
-        "pelajaran": lessons.iter().map(|evaluation| &evaluation.lesson).collect::<Vec<_>>(),
+        "pelajaran": lessons(MAX_LESSONS).await?,
     });
 
     Ok(serde_json::to_string_pretty(&data)?)

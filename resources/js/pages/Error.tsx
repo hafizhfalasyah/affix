@@ -11,6 +11,7 @@ interface Props {
 const messages: Record<number, string> = {
     403: 'Akses ditolak. Muat ulang halaman, lalu coba lagi.',
     404: 'Halaman tidak ditemukan. Periksa alamatnya.',
+    409: 'Halaman ini tidak berlaku lagi untuk status kontennya. Kembali, lalu muat ulang.',
     429: 'Terlalu banyak permintaan. Tunggu sebentar, lalu coba lagi.',
 };
 

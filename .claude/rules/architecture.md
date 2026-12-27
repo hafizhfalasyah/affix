@@ -13,12 +13,12 @@ Every file has one obvious home. If two locations seem right, follow this map. C
 ```text
 src/
   ai/mod.rs             the HTTP client's limits: 2 minutes for Gemini, 30 seconds for the rest
-  ai/agents/            one file per agent
+  ai/agents/            one file per agent; mod.rs for the prompt data they share
   config/               typed config sections
   console/              one file per command
   domain/               business rules, no HTTP or external calls
     content_status/     transitions, checks, errors
-    brief/              payload, validation
+    brief/              the only creator of `briefs`: payload, validation, copied text
     ai_requests.rs      the only writer of `ai_requests`: start, retry, paste, copy text, today's count
     ideas.rs            the only creator of `contents`: stores an AI answer, scores unpicked ideas again
     idea_score.rs       the score tiers and the score of one idea
@@ -43,7 +43,7 @@ database/migrations/  database/seeders/
 ```
 
 ## Dependency direction
-`routes → handlers → domain and services → models`. Domain never imports handlers or services. For AI requests, `domain/ai_requests.rs` queues the job and reads the agents' output types; the job calls the agent and stores the result through the domain. `components/ui` never imports domain components. Pages do not import other pages.
+`routes → handlers → domain and services → models`. Domain never imports handlers or services. For AI requests, `domain/ai_requests.rs` queues the job, reads the agents' output types, and builds a brief's prompt again on a retry; the job calls the agent and stores the result through the domain. `components/ui` never imports domain components. Pages do not import other pages.
 
 ## Naming
 | Item | Style | Example |
