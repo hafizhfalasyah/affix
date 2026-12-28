@@ -1,9 +1,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use app::domain::brief::Section;
+use app::domain::brief::{self, Section};
 use app::jobs::SendBrief;
-use app::models::{AppSettings, Brief, User};
+use app::models::{AppSettings, Brief, Content, ContentStatus, Mode, User};
 use app::services::telegram::{self, TelegramError};
 use laravel::http::client::{self, HttpFake, Request};
 use laravel::model::{create, update};
@@ -247,6 +247,29 @@ async fn a_busy_telegram_is_asked_again_after_its_pause(app: Application) -> lar
     assert_eq!(headings(&http)[..2], HEADINGS[..2]);
     assert_eq!(headings(&http)[2..], HEADINGS[1..]);
     assert_eq!(delivery(&app, &owner, &brief).await["status"], "sent");
+
+    Ok(())
+}
+
+#[laravel::test(app = with_token)]
+async fn a_replaced_brief_is_not_sent_any_further(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let content = create!(Content::factory() { status: ContentStatus::Briefed, mode: Mode::Manual }).await?;
+    let old = create!(Brief::factory() { content: &content }).await?;
+    choose_chat(Some(CHAT)).await?;
+    let http = client::fake().with(SEND, client::sequence().push(200).push(busy(12)).when_empty(200));
+    let brief_id = old.id;
+    start(&app, &owner, &old).await?;
+    app.job(SendBrief { brief_id }).await.assert_released();
+
+    let new = brief::edit(content.id, Some(1), &serde_json::from_value(old.payload)?).await?;
+    app.job(SendBrief { brief_id }).attempt(2).await.assert_succeeded();
+
+    http.assert_sent_count(2);
+
+    // The new version starts at its first message...
+    send(&app, &owner, &new).await;
+    assert_eq!(headings(&http)[2..], HEADINGS);
 
     Ok(())
 }

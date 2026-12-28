@@ -116,6 +116,13 @@ pub async fn fail(brief_id: u64, error: TelegramError) -> laravel::Result<()> {
     Ok(())
 }
 
+/// Stop without a reason, because no page shows a replaced brief's delivery.
+pub async fn forget(brief_id: u64) -> laravel::Result<()> {
+    cache::forget(&key(brief_id)).await?;
+
+    Ok(())
+}
+
 /// The last delivery to the chosen chat. One to an earlier chat says nothing about what is in this one.
 pub async fn view(brief_id: u64) -> laravel::Result<Option<DeliveryView>> {
     let Some(delivery) = load(brief_id).await? else {

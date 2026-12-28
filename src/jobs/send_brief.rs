@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use laravel::queue::{Attempt, Queueable, job};
 
+use crate::models::Brief;
 use crate::services::telegram::{self, TelegramError, delivery};
 
 /// The last attempt, as in `#[job]`, which takes only a literal.
@@ -21,6 +22,11 @@ pub struct SendBrief {
 impl SendBrief {
     pub async fn handle(self, attempt: &Attempt) -> laravel::Result<()> {
         while let Some(next) = delivery::next(self.brief_id).await? {
+            // The rest of a replaced brief would mix with the new version in the chat...
+            if !is_active(self.brief_id).await? {
+                return delivery::forget(self.brief_id).await;
+            }
+
             match telegram::send_message(&next.chat_id, &next.text).await {
                 Ok(()) => delivery::advance(self.brief_id).await?,
                 Err(TelegramError::Busy { retry_after }) if attempt.number() < TRIES && retry_after <= MAX_PAUSE => {
@@ -45,4 +51,8 @@ impl SendBrief {
     async fn failed(self, _error: &laravel::Error) -> laravel::Result<()> {
         delivery::fail(self.brief_id, TelegramError::Interrupted).await
     }
+}
+
+async fn is_active(brief_id: u64) -> laravel::Result<bool> {
+    Ok(Brief::find(brief_id).await?.is_some_and(|brief| brief.is_active))
 }

@@ -273,6 +273,8 @@ Skor ide yang belum dipilih ikut berubah saat data produk disimpan. Skor ide yan
 
 Kalau pengiriman berhenti di tengah, halaman konten menyebut pesan keberapa dan alasannya. Klik **Kirim sisanya** untuk melanjutkan dari pesan itu. Kalau sambungan terputus tepat saat mengirim, pesan itu bisa muncul dua kali di Telegram.
 
+Kalau brief berganti versi saat masih dikirim, sisa versi lama tidak dikirim lagi. Pesan yang sudah sampai tetap ada di Telegram. Klik **Kirim ke Telegram** untuk mengirim versi baru dari awal.
+
 Kalau jawaban AI melanggar aturan dua kali, halaman konten menampilkan masalahnya. Klik **Perbaiki sendiri** untuk membetulkannya di formulir. Kalau sumber bahan produk masih kosong, brief tetap bisa dibuat, tetapi produksi belum bisa dimulai.
 
 ### Produksi sampai tayang
