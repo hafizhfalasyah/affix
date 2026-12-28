@@ -14,7 +14,7 @@ Every file has one obvious home. If two locations seem right, follow this map. C
 src/
   ai/mod.rs             the HTTP client's limits: 2 minutes for Gemini, 30 seconds for the rest
   ai/agents/            one file per agent; mod.rs for the prompt data they share
-  config/               typed config sections
+  config/               typed config sections; services.rs for the keys of external services
   console/              one file per command
   domain/               business rules, no HTTP or external calls
     content_status/     transitions, checks, errors
@@ -31,7 +31,8 @@ src/
   jobs/                 one file per job
   models/               model, enums, relations, factory in one file; labels.rs for all enum labels
   routes/
-  services/             one module per external system: tiktok/, telegram.rs; media_storage.rs stores an upload and its rows together
+  services/             one module per external system: tiktok/, telegram/; media_storage.rs stores an upload and its rows together
+    telegram/           the only caller of Telegram; delivery.rs keeps the progress of a brief in the cache and queues the job
 resources/js/
   pages/<Resource>/     Index.tsx, Show.tsx, Create.tsx, Edit.tsx
   components/ui/        generic primitives, no domain knowledge

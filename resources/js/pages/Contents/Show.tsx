@@ -83,6 +83,8 @@ interface Props {
     material_warning: string | null;
     draft_problems: BriefPanelProps['draftProblems'];
     brief_request: AiRequest | null;
+    telegram: BriefPanelProps['telegram'];
+    delivery: BriefPanelProps['delivery'];
 }
 
 const textLink = 'font-semibold underline underline-offset-4 wrap-anywhere';
@@ -207,6 +209,8 @@ export default function Show({
     material_warning,
     draft_problems,
     brief_request,
+    telegram,
+    delivery,
 }: Props) {
     const statusRef = useRef<HTMLParagraphElement>(null);
     const { errors } = usePage().props;
@@ -316,6 +320,8 @@ export default function Show({
                         draftProblems={draft_problems}
                         materialWarning={material_warning}
                         canChange={can_change_brief}
+                        telegram={telegram}
+                        delivery={delivery}
                     />
                 )}
                 <Plan content={content} similar={similar_to} />

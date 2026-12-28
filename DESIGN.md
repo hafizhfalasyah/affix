@@ -189,6 +189,9 @@ The seven parts of a brief as form sections, shared by the content page and the 
 ### Brief panel (`components/briefs/brief-panel.tsx`)
 Version and time in a `role="status"` region, then one row to change the brief and one to copy it. "Buat brief" is the page's primary button only while there is no brief; after that every action is `plain`. When a new version removes the pressed button, focus moves to the region. A refused AI answer lists its problems above the request, with a link to repair it.
 
+### Telegram delivery (`components/briefs/telegram-delivery.tsx`)
+One `plain` button under the copy buttons that stays in place and keeps the focus: "Kirim ke Telegram", "Mengirim…", "Kirim lagi ke Telegram", or "Kirim sisanya". A `role="status"` region below counts the messages, or names the one where the delivery stopped and why, with the `mark` icon. Without a token or a chat the button is disabled, and the reason beside it links to Pengaturan. While sending it reloads the page's data like the AI request status.
+
 ### Brief edit (`pages/Briefs/Edit.tsx`)
 One form section per part. The number and start of each scene are computed. Problems stand beside their fields, and after a refusal the first wrong field gets the focus.
 
@@ -197,6 +200,9 @@ Paper always uses the light colors, without the shell or the page's buttons. A s
 
 ### AI request status (`components/ai/ai-request-status.tsx`)
 The last AI request in a `role="status"` region: purpose and status in words, the reason and next step when it failed, and the time in WIB. A failure adds the `mark` icon. While pending it reloads the page's data every 2 seconds; after 20 seconds it names `laravel dev` as the likely cause. "Coba lagi", "Salin prompt", and "Simpan jawaban" are `plain`, so the page keeps its one primary button. When a button disappears with its status, focus moves to the region.
+
+### Telegram connection (`components/settings/telegram-connection.tsx`)
+Without a token, numbered setup steps like those for Gemini. With one, the state in a `role="status"` region, then `plain` buttons to send a test and to find a chat. Found chats are rows with a `hair` line, each with "Pakai chat ini". An empty result says what to do in Telegram. Choosing a chat closes the list and moves the focus to the state.
 
 ### List row (`pages/Products/Index.tsx`, `pages/Ideas/Index.tsx`, `pages/TrendReferences/Index.tsx`, `pages/Contents/Index.tsx`)
 Lists sit on open ground: a `hair` line per row, the name as the link for the whole row, then labelled values. Products add a small photo. No cards and no table header.

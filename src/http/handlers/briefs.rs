@@ -22,7 +22,7 @@ pub struct BriefForm {
 /// One version with everything its page shows.
 #[derive(Serialize)]
 pub struct BriefDetail {
-    id: u64,
+    pub id: u64,
     version: i16,
     source_label: &'static str,
     created_at: Timestamp,

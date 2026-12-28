@@ -58,6 +58,7 @@ async fn an_idea_explains_its_score(app: Application) -> laravel::Result<()> {
         .assert_inertia()
         .component("Contents/Show")
         .equals("content.score", 61)
+        .equals("delivery", json!(null))
         .equals("content.product_name", "Kemeja flanel")
         .equals("breakdown.visual", 15)
         .equals(

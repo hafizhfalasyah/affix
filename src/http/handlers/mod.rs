@@ -5,6 +5,7 @@ use laravel::validation::InvalidInput;
 use crate::domain::ai_requests::AiRequestError;
 use crate::domain::brief::BriefError;
 use crate::domain::content_status::TransitionError;
+use crate::services::telegram::TelegramError;
 
 pub mod ai_request_pastes;
 pub mod ai_request_retries;
@@ -33,6 +34,10 @@ pub mod product_photos;
 pub mod products;
 pub mod sessions;
 pub mod settings;
+pub mod telegram_chat_searches;
+pub mod telegram_chats;
+pub mod telegram_deliveries;
+pub mod telegram_tests;
 pub mod trend_references;
 
 /// Show why the domain refused beside the field or button that caused it. An action the status no longer
@@ -46,7 +51,8 @@ fn beside_field(field: &str, error: laravel::Error) -> laravel::Error {
         .downcast_ref::<AiRequestError>()
         .map(ToString::to_string)
         .or_else(|| error.downcast_ref::<BriefError>().map(ToString::to_string))
-        .or_else(|| error.downcast_ref::<TransitionError>().map(ToString::to_string));
+        .or_else(|| error.downcast_ref::<TransitionError>().map(ToString::to_string))
+        .or_else(|| error.downcast_ref::<TelegramError>().map(ToString::to_string));
 
     match refusal {
         Some(refusal) => {

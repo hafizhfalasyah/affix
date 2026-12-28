@@ -6,6 +6,8 @@ import { useEffect, useRef } from 'react';
 
 import { type AiRequest, AiRequestStatus } from '@/components/ai/ai-request-status';
 import { type Brief, BriefView, MaterialWarning } from '@/components/briefs/brief-view';
+import { type Delivery, TelegramDelivery } from '@/components/briefs/telegram-delivery';
+import type { TelegramStatus } from '@/components/settings/telegram-connection';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/copy-button';
 import { FieldError } from '@/components/ui/field-error';
@@ -20,6 +22,8 @@ export interface BriefPanelProps {
     draftProblems: { field: string; message: string }[] | null;
     materialWarning: string | null;
     canChange: boolean;
+    telegram: TelegramStatus;
+    delivery: Delivery | null;
 }
 
 function Generate({ contentId, again, waiting }: { contentId: number; again: boolean; waiting: boolean }) {
@@ -62,7 +66,16 @@ function ChooseHook({ contentId, version, hook }: { contentId: number; version: 
     );
 }
 
-export function BriefPanel({ contentId, brief, request, draftProblems, materialWarning, canChange }: BriefPanelProps) {
+export function BriefPanel({
+    contentId,
+    brief,
+    request,
+    draftProblems,
+    materialWarning,
+    canChange,
+    telegram,
+    delivery,
+}: BriefPanelProps) {
     const statusRef = useRef<HTMLDivElement>(null);
     const shownId = useRef(brief?.id);
 
@@ -123,6 +136,14 @@ export function BriefPanel({ contentId, brief, request, draftProblems, materialW
                         <CopyButton label="Caption" text={brief.copy_text.caption} />
                         <CopyButton label="Brief lengkap" text={brief.copy_text.full} />
                     </div>
+                )}
+                {brief && (
+                    <TelegramDelivery
+                        key={`telegram-${brief.id}`}
+                        briefId={brief.id}
+                        telegram={telegram}
+                        delivery={delivery}
+                    />
                 )}
                 {draftProblems && (
                     <div className="flex flex-col items-start gap-2">

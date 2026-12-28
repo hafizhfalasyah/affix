@@ -7,7 +7,8 @@ use crate::http::handlers::{
     ai_request_pastes, ai_request_retries, ai_tests, brief_hooks, brief_requests, briefs, calendar, content_archives,
     content_checks, content_modes, content_productions, content_publications, content_rejections, content_reviews,
     content_revisions, content_schedule_cancellations, content_schedules, content_selections, contents, final_videos,
-    home, ideas, product_archives, product_photos, products, sessions, settings, trend_references,
+    home, ideas, product_archives, product_photos, products, sessions, settings, telegram_chat_searches,
+    telegram_chats, telegram_deliveries, telegram_tests, trend_references,
 };
 use crate::http::middleware::redirect_guests_from_unknown_urls;
 
@@ -71,8 +72,17 @@ pub fn routes(route: &mut Router) {
         route.post("/contents/{content}/briefs", briefs::store);
         route.get("/briefs/{brief}", briefs::show);
         route.get("/briefs/{brief}/edit", briefs::edit);
+        route.post("/briefs/{brief}/telegram-deliveries", telegram_deliveries::store);
 
         route.get("/settings", settings::index);
+        // Telegram may take the HTTP client's 30 seconds to answer...
+        route
+            .post("/telegram-chat-searches", telegram_chat_searches::store)
+            .middleware(Timeout::after(40.seconds()));
+        route.put("/telegram-chat", telegram_chats::update);
+        route
+            .post("/telegram-tests", telegram_tests::store)
+            .middleware(Timeout::after(40.seconds()));
         route.post("/ai-tests", ai_tests::store);
         route.post("/ai-requests/{ai_request}/retry", ai_request_retries::store);
         route.post("/ai-requests/{ai_request}/paste", ai_request_pastes::store);

@@ -102,6 +102,7 @@ async fn the_screen_works_without_a_key(app: Application) -> laravel::Result<()>
         .assert_ok()
         .assert_inertia()
         .equals("ai_ready", false)
+        .equals("telegram", "no_token")
         .equals("sent_today", 0)
         .equals("ai_request", json!(null));
 

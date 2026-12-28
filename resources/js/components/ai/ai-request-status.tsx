@@ -1,14 +1,15 @@
-import { useForm, usePoll } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import IconAlertCircle from '@tabler/icons-react/icons/IconAlertCircle';
 import IconCheck from '@tabler/icons-react/icons/IconCheck';
 import IconRefresh from '@tabler/icons-react/icons/IconRefresh';
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/copy-button';
 import { FieldError } from '@/components/ui/field-error';
 import { TextArea } from '@/components/ui/text-area';
 import { formatDateTime } from '@/lib/date';
+import { useWaiting } from '@/lib/waiting';
 
 export interface AiRequest {
     id: number;
@@ -19,32 +20,6 @@ export interface AiRequest {
     created_at: string;
     can_retry: boolean;
     copy_text: string | null;
-}
-
-const POLL_MS = 2000;
-const SLOW_MS = 20_000;
-
-/** Reload the page's data until the answer arrives. `true` once the wait is longer than usual. */
-function useWaiting(request: AiRequest | null) {
-    const [slowId, setSlowId] = useState<number>();
-    const { start, stop } = usePoll(POLL_MS, {}, { autoStart: false });
-    const pending = request?.status === 'pending';
-    const id = request?.id;
-    const createdAt = request?.created_at;
-
-    useEffect(() => {
-        if (!pending || !createdAt) {
-            return;
-        }
-        start();
-        const timer = window.setTimeout(() => setSlowId(id), Date.parse(createdAt) + SLOW_MS - Date.now());
-        return () => {
-            stop();
-            window.clearTimeout(timer);
-        };
-    }, [pending, id, createdAt, start, stop]);
-
-    return pending && slowId === id;
 }
 
 function CopyPaste({ id, copyText, onSaved }: { id: number; copyText: string; onSaved: () => void }) {
@@ -110,7 +85,7 @@ function Retry({ id, onSent }: { id: number; onSent: () => void }) {
 
 export function AiRequestStatus({ request }: { request: AiRequest | null }) {
     const statusRef = useRef<HTMLDivElement>(null);
-    const slow = useWaiting(request);
+    const slow = useWaiting(request?.status === 'pending' ? request.created_at : null);
 
     // The button that was pressed disappears with the old status...
     const focusStatus = () => statusRef.current?.focus();

@@ -13,6 +13,7 @@ use crate::http::handlers::briefs::BriefDetail;
 use crate::models::{
     Brief, Content, ContentStatus, ContentStatusLog, MediaFile, MediaKind, Mode, Product, ProductOption,
 };
+use crate::services::telegram::{self, delivery};
 
 /// The board's groups in order. Unpicked ideas have their own page.
 const BOARD: [ContentStatus; 8] = [
@@ -241,6 +242,10 @@ pub async fn show(content: Content) -> laravel::Result<Page> {
         .await?
         .map(|brief| BriefDetail::new(brief, material_warning))
         .transpose()?;
+    let delivery = match &brief {
+        Some(brief) => delivery::view(brief.id).await?,
+        None => None,
+    };
     let versions: Vec<_> = content
         .briefs()
         .order_by(Brief::version.desc())
@@ -337,6 +342,8 @@ pub async fn show(content: Content) -> laravel::Result<Page> {
             actions,
             mode_options,
             brief,
+            telegram => telegram::connection().await?,
+            delivery,
             versions,
             video,
             checks,

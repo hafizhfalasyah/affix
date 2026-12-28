@@ -190,7 +190,12 @@ Tanpa kunci, aplikasi tetap berjalan. Permintaan ide atau brief yang gagal, misa
 1. Di Telegram, cari **@BotFather** yang bercentang biru, lalu kirim `/newbot`.
 2. Isi nama `AFFIX`, lalu username bebas yang berakhiran `bot`.
 3. Salin tokennya ke `.env` sebagai `TELEGRAM_BOT_TOKEN=token-anda`.
-4. Buka bot Anda, klik **Start**, lalu kirim `halo`.
+4. Hentikan `laravel dev` dengan Ctrl+C, lalu jalankan lagi.
+5. Buka bot Anda di Telegram, tekan **Mulai** (atau **Start**), lalu kirim `halo`.
+6. Di AFFIX, buka **Pengaturan**, klik **Cari chat**, lalu klik **Pakai chat ini** di samping nama Anda. Grup tidak ditampilkan. Pencarian hanya menemukan pesan 24 jam terakhir.
+7. Klik **Kirim pesan uji**. Pesannya harus muncul di Telegram.
+
+Tanpa token, brief tetap bisa disalin dan dicetak.
 
 ### Sebelum T11: TikTok
 1. Buka `developers.tiktok.com`, masuk, klik ikon profil, lalu **Manage apps**.
@@ -242,6 +247,9 @@ Target user baru bisa butuh waktu sampai satu jam untuk muncul. Susunan menu Tik
 | Push ditolak hook | Baca alasannya di layar. Jangan pakai `--no-verify`. Ketik `/save <tugas>` agar agen menyelesaikannya |
 | Kuota Gemini habis | Tunggu kuota terisi lagi, atau selesaikan permintaannya dengan salin-tempel: ide di layar Ide, brief di halaman kontennya. Sisa kuota ada di tautan AI Studio pada layar Pengaturan |
 | Permintaan AI terus menunggu | Pastikan `laravel dev` masih berjalan. Program itu yang mengirim permintaannya. Saat Gemini padat, tunggu sampai 4 menit: setelah 2 menit tanpa jawaban, AFFIX mencoba model yang lebih ringan |
+| Pengiriman ke Telegram terus berjalan | Pastikan `laravel dev` masih berjalan. Kalau Telegram meminta jeda, AFFIX menunggu lalu melanjutkan sendiri |
+| Chat Telegram tidak ditemukan | Buka bot Anda, tekan **Mulai**, kirim `halo`, lalu klik **Cari chat** lagi |
+| Telegram menolak token bot | Salin ulang token dari @BotFather ke `.env`, lalu jalankan ulang `laravel dev` |
 
 ## 7. Memakai aplikasi
 
@@ -261,6 +269,9 @@ Skor ide yang belum dipilih ikut berubah saat data produk disimpan. Skor ide yan
 4. Klik **Pakai hook ini** untuk mengganti hook. Gerakan, teks layar, dan narasi adegan 1 ikut diganti. Hook yang terlalu panjang untuk adegan 1 ditolak beserta alasannya.
 5. Klik **Sunting** untuk mengubah isinya, atau **Buat ulang dengan AI** untuk meminta yang baru. Setiap perubahan menjadi versi baru. Versi lama ada di **Versi brief** dan bisa disunting menjadi versi baru.
 6. Pakai **Salin narasi**, **Salin caption**, atau **Salin brief lengkap** untuk memindahkan teksnya, dan **Tampilan cetak** lalu **Cetak brief** untuk mencetaknya.
+7. Klik **Kirim ke Telegram** untuk membaca brief di HP. Yang dikirim adalah versi yang dipakai sekarang, satu pesan per bagian. Bagian yang sangat panjang dilanjutkan di pesan berikutnya dengan tanda "(lanjutan)".
+
+Kalau pengiriman berhenti di tengah, halaman konten menyebut pesan keberapa dan alasannya. Klik **Kirim sisanya** untuk melanjutkan dari pesan itu. Kalau sambungan terputus tepat saat mengirim, pesan itu bisa muncul dua kali di Telegram.
 
 Kalau jawaban AI melanggar aturan dua kali, halaman konten menampilkan masalahnya. Klik **Perbaiki sendiri** untuk membetulkannya di formulir. Kalau sumber bahan produk masih kosong, brief tetap bisa dibuat, tetapi produksi belum bisa dimulai.
 

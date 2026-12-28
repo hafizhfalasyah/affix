@@ -1,6 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 
 import { type AiRequest, AiRequestStatus } from '@/components/ai/ai-request-status';
+import { TelegramConnection, type TelegramStatus } from '@/components/settings/telegram-connection';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { FieldError } from '@/components/ui/field-error';
@@ -12,6 +13,7 @@ interface Props {
     ai_ready: boolean;
     sent_today: number;
     ai_request: AiRequest | null;
+    telegram: TelegramStatus;
 }
 
 function ConnectionTest({ running }: { running: boolean }) {
@@ -51,29 +53,37 @@ function MissingKey() {
     );
 }
 
-export default function Index({ ai_ready, sent_today, ai_request }: Props) {
+export default function Index({ ai_ready, sent_today, ai_request, telegram }: Props) {
     return (
         <div data-solid-bar className="flex flex-col gap-10 px-5 pt-20 md:px-10 md:pt-32">
             <Head title="Pengaturan" />
 
             <PageHeader title="Pengaturan">Sambungan ke layanan yang dipakai AFFIX.</PageHeader>
-            <FormSection
-                title="AI teks"
-                about="Gemini menulis ide dan brief. Google bisa memakai data dari kuota gratis untuk mengembangkan produknya."
-            >
-                <div className="flex flex-col items-start gap-1">
-                    <p className="font-semibold">Permintaan hari ini</p>
-                    <p className="text-lead">{sent_today}</p>
-                    <ExternalLink href="https://aistudio.google.com/rate-limit">
-                        Lihat batas kuota di AI Studio
-                    </ExternalLink>
-                </div>
-                {ai_ready ? <ConnectionTest running={ai_request?.status === 'pending'} /> : <MissingKey />}
-                <div className="flex flex-col gap-2">
-                    <h3 className="text-sm text-muted">Uji terakhir</h3>
-                    <AiRequestStatus request={ai_request} />
-                </div>
-            </FormSection>
+            <div>
+                <FormSection
+                    title="AI teks"
+                    about="Gemini menulis ide dan brief. Google bisa memakai data dari kuota gratis untuk mengembangkan produknya."
+                >
+                    <div className="flex flex-col items-start gap-1">
+                        <p className="font-semibold">Permintaan hari ini</p>
+                        <p className="text-lead">{sent_today}</p>
+                        <ExternalLink href="https://aistudio.google.com/rate-limit">
+                            Lihat batas kuota di AI Studio
+                        </ExternalLink>
+                    </div>
+                    {ai_ready ? <ConnectionTest running={ai_request?.status === 'pending'} /> : <MissingKey />}
+                    <div className="flex flex-col gap-2">
+                        <h3 className="text-sm text-muted">Uji terakhir</h3>
+                        <AiRequestStatus request={ai_request} />
+                    </div>
+                </FormSection>
+                <FormSection
+                    title="Telegram"
+                    about="Bot Anda mengirim brief ke Telegram supaya bisa dibaca di HP saat merekam."
+                >
+                    <TelegramConnection status={telegram} />
+                </FormSection>
+            </div>
         </div>
     );
 }

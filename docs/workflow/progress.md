@@ -13,7 +13,7 @@ Status: Todo or Done (YYYY-MM-DD).
 | T07 | References and ideas | Done (2026-12-27) |
 | T08 | Manual brief | Done (2026-12-27) |
 | T09 | Production, review, and schedule | Done (2026-12-27) |
-| T10 | Send briefs to Telegram | Todo |
+| T10 | Send briefs to Telegram | Done (2026-12-28) |
 | T11 | TikTok sign-in | Todo |
 | T12 | Metrics, commission, and costs | Todo |
 | T13 | Evaluation and Home | Todo |
@@ -39,7 +39,10 @@ Status: Todo or Done (YYYY-MM-DD).
 - Fake Gemini in tests with `client::fake().with("*/interactions", ..)`, as in `tests/ai_requests.rs`. `src/testing.rs` replaces the owner's key and address, so a test can never reach Google.
 - An agent's `.timeout(..)` cannot exceed the HTTP client's 30 seconds. `ai::http_client` raises that for Gemini only. `a_slow_answer_is_waited_for` proves it and takes 31 seconds.
 - `inertia::flash("notice", ..)` shows a message in the app shell. `invalid!` text is not translated, so write it in Indonesian.
-- `domain::brief` is the only creator of briefs. `store`, `edit`, and `choose_hook` add a version and confirm a picked content's brief. `text::sections` gives the text per section for Telegram.
+- `domain::brief` is the only creator of briefs. `store`, `edit`, and `choose_hook` add a version and confirm a picked content's brief.
+- `services::telegram` is the only caller of Telegram. A secret in a URL needs `.redact_url()` on the request; `tests/telegram_logs.rs` proves it for the bot token. That test installs the process's log subscriber, so it stays alone in its file.
+- In tests, `follow_redirects()` keeps the session that errors and flash need, and a client fake that panics leaves no trace in `sent()`, so count such calls yourself.
+- `useWaiting` in `lib/waiting.ts` polls the page while background work runs.
 - Deeply nested futures overflow the 2 MB stack in debug builds. Wrap the inner call in `Box::pin`, as in `use_answer`.
 - Form dates arrive as WIB text. `wib_time` in `http/handlers/mod.rs` turns them into UTC, and `toWibInput` in `lib/date.ts` fills the field.
 - To see a screen in a browser without the owner's data, run the built app against a separate database on another port.

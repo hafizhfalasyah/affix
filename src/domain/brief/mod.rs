@@ -12,7 +12,7 @@ use crate::domain::content_status::{Action, transition};
 use crate::models::{Brief, BriefSource, Content, ContentStatus, MaterialSource, Mode, Product};
 
 pub use payload::{BriefPayload, ClaimSource};
-pub use text::CopyText;
+pub use text::{CopyText, Section, sections};
 pub use validation::{Problem, problems};
 
 /// Why a brief was refused, in words the owner can act on.

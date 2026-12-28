@@ -9,12 +9,12 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - `src/domain/` — Business rules, without HTTP or external calls. `content_status/` is the only writer of `contents.status`, `ideas.rs` the only creator of `contents`, `brief/` the only creator of `briefs`, and `ai_requests.rs` the only writer of `ai_requests`. `slots.rs` suggests the next free publishing time.
 - `src/ai/mod.rs` — The application's HTTP client, which gives Gemini calls 2 minutes instead of the default 30 seconds.
 - `src/ai/agents/` — AI agents: instructions and typed output, one file per agent. `mod.rs` holds the prompt data they share.
-- `src/jobs/` — Queued jobs. `run_ai_request.rs` is the only caller of the text AI.
+- `src/jobs/` — Queued jobs. `run_ai_request.rs` is the only caller of the text AI, and `send_brief.rs` sends a brief to Telegram.
 - `src/http/handlers/` — Request handlers organized by resource.
 - `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
 - `src/models/` — Database models, their enums, and factories. `labels.rs` holds every Indonesian enum label.
-- `src/services/` — External systems and files. `media_storage.rs` stores uploads on the private disk together with their database rows, and deletes them.
-- `src/config/` — Application configuration structs.
+- `src/services/` — External systems and files. `media_storage.rs` stores uploads on the private disk together with their database rows, and deletes them. `telegram/` is the only caller of Telegram; its `delivery.rs` keeps the progress of a delivery in the cache.
+- `src/config/` — Application configuration structs. `services.rs` holds the keys of external services.
 - `src/console/` — Console commands.
 - `database/migrations/` — Database migrations.
 - `database/seeders/` — Sample data for local use.

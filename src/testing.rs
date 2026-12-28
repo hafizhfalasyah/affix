@@ -5,13 +5,15 @@ use laravel::prelude::*;
 use laravel::stream::TryStreamExt;
 use laravel::{Application, storage, task};
 
-/// Keep the owner's key out of every test. A request that no fake answers ends at a closed local port.
-const AI: [(&str, &str); 5] = [
+/// Keep the owner's keys out of every test. A request to Gemini that no fake answers ends at a closed local
+/// port, and without a token nothing is sent to Telegram.
+const SERVICES: [(&str, &str); 6] = [
     ("AI_PROVIDER", "gemini"),
     ("GEMINI_API_KEY", "kunci-uji"),
     ("GEMINI_URL", "http://127.0.0.1:9"),
     ("GEMINI_MODEL", "model-utama"),
     ("GEMINI_CHEAPEST_MODEL", "model-hemat"),
+    ("TELEGRAM_BOT_TOKEN", ""),
 ];
 
 /// Create a fresh application for tests, reading `.env.testing` or `.env` with the overrides below.
@@ -39,7 +41,7 @@ pub fn configure() -> ApplicationBuilder {
             ("SMS_SENDER", "log"),
             ("WORKFLOW_STORE", "memory"),
         ])
-        .with_envs(AI)
+        .with_envs(SERVICES)
         .refresh_database()
 }
 
@@ -60,7 +62,7 @@ pub async fn committing_app() -> laravel::Result<Application> {
     Ok(crate::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_env("DATABASE_URL", format!("{server}/{database}?{options}"))
-        .with_envs(AI)
+        .with_envs(SERVICES)
         .create())
 }
 

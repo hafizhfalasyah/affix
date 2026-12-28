@@ -71,6 +71,9 @@ async fn guests_are_redirected_to_sign_in(app: Application) {
         "/contents/1/final-videos",
         "/contents/1/brief-requests",
         "/contents/1/briefs",
+        "/briefs/1/telegram-deliveries",
+        "/telegram-chat-searches",
+        "/telegram-tests",
         "/ai-tests",
         "/ai-requests/1/retry",
         "/ai-requests/1/paste",
@@ -92,6 +95,7 @@ async fn guests_are_redirected_to_sign_in(app: Application) {
         "/contents/1/hook",
         "/contents/1/mode",
         "/contents/1/checks",
+        "/telegram-chat",
     ] {
         app.put(url).await.assert_redirect_to("/sign-in");
     }
